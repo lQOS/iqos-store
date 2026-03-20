@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQOS - Płatność</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0ede8;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 32px;
+    }
+    .nav-icon { cursor: pointer; display: flex; align-items: center; }
+    .nav-icon svg { width: 24px; height: 24px; }
+    .navbar-logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+    .nav-right { display: flex; gap: 16px; align-items: center; }
+    .cart-badge-wrap { position: relative; }
+    .cart-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: #3dbfbe; color: #fff;
+      width: 18px; height: 18px; border-radius: 50%;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+    .page-title {
+      font-size: 36px; font-weight: 800; margin-bottom: 32px;
+    }
+    .two-col {
+      display: flex; gap: 24px; align-items: flex-start;
+    }
+    .main-col { flex: 1; min-width: 0; }
+    .side-col { width: 320px; flex-shrink: 0; }
+
+    /* ── WHITE CARD ── */
+    .wcard {
+      background: #fff;
+      border-radius: 4px;
+      padding: 28px 24px;
+      margin-bottom: 12px;
+    }
+
+    /* ── STEP HEADER ── */
+    .step-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0;
+    }
+    .step-title {
+      font-size: 22px; font-weight: 800;
+    }
+    .step-check {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #3dbfbe; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-check svg { width: 20px; height: 20px; }
+
+    /* ── ADDRESS SECTION ── */
+    .addr-subtitle {
+      font-size: 18px; font-weight: 700; margin-bottom: 16px; margin-top: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .change-link {
+      font-size: 14px; font-weight: 400; text-decoration: underline; cursor: pointer;
+      color: #1a1a1a;
+    }
+    .addr-box {
+      border: 1px solid #ddd; border-radius: 6px;
+      padding: 16px 18px; margin-bottom: 24px;
+      font-size: 14px; line-height: 1.8; color: #333;
+    }
+    .addr-box-label {
+      font-size: 12px; color: #888; margin-bottom: 6px;
+    }
+
+    /* ── DELIVERY OPTIONS ── */
+    .delivery-label {
+      font-size: 16px; font-weight: 700; margin-bottom: 12px;
+    }
+    .delivery-option {
+      border: 1.5px solid #ddd; border-radius: 8px;
+      padding: 16px 18px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 14px;
+      cursor: pointer; transition: border-color .15s;
+    }
+    .delivery-option.selected { border-color: #1a1a1a; }
+    .delivery-option input[type="radio"] {
+      width: 20px; height: 20px; cursor: pointer; flex-shrink: 0;
+      accent-color: #1a1a1a;
+    }
+    .delivery-info { flex: 1; }
+    .delivery-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+    .delivery-desc { font-size: 13px; color: #555; }
+    .delivery-price { font-size: 14px; font-weight: 700; color: #4a7c10; }
+
+    /* ── PRIMARY BUTTON ── */
+    .btn-primary {
+      display: block; width: 100%;
+      padding: 16px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 6px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: opacity .2s;
+      margin-top: 20px;
+    }
+    .btn-primary:hover { opacity: .85; }
+
+    /* ── ADDRESS EDIT FORM ── */
+    .addr-form { display: none; }
+    .addr-form.visible { display: block; }
+    .form-field {
+      margin-bottom: 14px;
+    }
+    .form-field-inner {
+      position: relative;
+      border: 1.5px solid #3dbfbe;
+      border-radius: 6px;
+      padding: 12px 14px 8px;
+      background: #fff;
+    }
+    .form-field-inner.empty { border-color: #ddd; }
+    .form-field label {
+      display: block; font-size: 11px; color: #888; margin-bottom: 2px;
+    }
+    .form-field input {
+      width: 100%; border: none; outline: none;
+      font-size: 15px; font-family: inherit; color: #1a1a1a;
+      background: transparent;
+    }
+    .field-check {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%; background: #4a7c10;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .field-check svg { width: 14px; height: 14px; }
+    .two-fields { display: flex; gap: 10px; }
+    .two-fields .form-field { flex: 1; }
+    .phone-wrap { display: flex; gap: 10px; align-items: flex-start; }
+    .phone-flag-btn {
+      border: 1.5px solid #ddd; border-radius: 6px; padding: 12px 14px;
+      background: #fff; display: flex; align-items: center; gap: 6px;
+      font-size: 15px; cursor: pointer; white-space: nowrap;
+      height: 54px; flex-shrink: 0;
+    }
+    .btn-save-addr {
+      display: block; width: 100%;
+      padding: 16px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 6px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      font-family: inherit; margin-top: 20px;
+    }
+    .btn-cancel {
+      font-size: 14px; text-decoration: underline; cursor: pointer;
+      color: #1a1a1a; background: none; border: none;
+      font-family: inherit;
+    }
+    .addr-form-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px;
+    }
+    .addr-form-title { font-size: 22px; font-weight: 800; }
+
+    /* ── PAYMENT STEP ── */
+    .payment-section { display: none; }
+    .payment-section.visible { display: block; }
+
+    .payment-subtitle {
+      font-size: 18px; font-weight: 700; margin-bottom: 8px; margin-top: 24px;
+    }
+    .payment-secure {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: #555; margin-bottom: 20px;
+    }
+    .payment-secure svg { width: 16px; height: 16px; color: #888; }
+
+    .pay-method {
+      border: 1.5px solid #ddd; border-radius: 8px;
+      padding: 16px 18px; margin-bottom: 10px; cursor: pointer;
+      transition: border-color .15s;
+    }
+    .pay-method.selected { border-color: #1a1a1a; }
+    .pay-method-header {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .pay-method-header input[type="radio"] {
+      width: 20px; height: 20px; cursor: pointer; flex-shrink: 0;
+      accent-color: #1a1a1a;
+    }
+    .pay-method-name { font-size: 15px; font-weight: 600; }
+    .blik-body { margin-top: 18px; padding-left: 34px; }
+    .blik-desc { font-size: 14px; color: #333; margin-bottom: 14px; }
+    .blik-input-label { font-size: 13px; color: #888; margin-bottom: 6px; }
+    .blik-input {
+      width: 180px; padding: 12px 16px;
+      border: 1.5px solid #ccc; border-radius: 6px;
+      font-size: 16px; font-family: inherit; outline: none;
+      letter-spacing: 2px;
+    }
+    .blik-input:focus { border-color: #1a1a1a; }
+    .btn-pay {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 16px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 6px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      font-family: inherit; margin-top: 18px; transition: opacity .2s;
+    }
+    .btn-pay:hover { opacity: .85; }
+    .btn-pay svg { width: 18px; height: 18px; }
+
+    /* ── BILLING ADDRESS ── */
+    .billing-section { margin-top: 24px; }
+    .billing-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .billing-checkbox {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; cursor: pointer;
+    }
+    .billing-checkbox input[type="checkbox"] {
+      width: 20px; height: 20px; cursor: pointer; accent-color: #1a1a1a;
+    }
+
+    /* ── ORDER SECTION (zamów) ── */
+    .order-section { margin-top: 24px; }
+    .order-section-title { font-size: 22px; font-weight: 800; margin-bottom: 16px; }
+    .order-warning {
+      background: #fffae8; border-radius: 6px;
+      padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px;
+      font-size: 14px; color: #444;
+    }
+    .order-warning-icon { font-size: 20px; flex-shrink: 0; }
+
+    /* ── SIDEBAR ── */
+    .sidebar-discount {
+      background: #fff; border-radius: 4px; margin-bottom: 12px;
+    }
+    .discount-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px; cursor: pointer;
+      font-size: 14px; font-weight: 600;
+    }
+    .discount-toggle-left { display: flex; align-items: center; gap: 10px; }
+    .discount-icon {
+      width: 30px; height: 30px; background: #f0ede8; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .chevron svg { width: 18px; height: 18px; transition: transform .2s; }
+    .chevron.open svg { transform: rotate(180deg); }
+
+    .sidebar-summary {
+      background: #fff; border-radius: 4px; padding: 20px 18px;
+    }
+    .summary-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #eee;
+    }
+    .summary-top-title { font-size: 16px; font-weight: 700; }
+    .summary-top-count { font-size: 14px; color: #555; }
+    .summary-item {
+      padding: 14px 0; border-bottom: 1px solid #eee;
+    }
+    .summary-item:last-child { border-bottom: none; }
+    .summary-item-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .summary-item-type { font-size: 12px; color: #777; margin-bottom: 6px; }
+    .summary-item-row {
+      display: flex; justify-content: space-between; font-size: 13px;
+    }
+    .summary-item-img {
+      width: 48px; height: 48px; object-fit: contain; border-radius: 4px;
+      background: #f5f5f5; display: inline-block; margin-bottom: 8px;
+    }
+    .summary-item-with-img {
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .summary-item-info { flex: 1; }
+    .summary-totals { margin-top: 16px; }
+    .totals-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; font-size: 14px;
+    }
+    .totals-line .val { font-weight: 600; }
+    .totals-divider { border: none; border-top: 1px solid #eee; margin: 10px 0; }
+    .zastosowane {
+      font-size: 14px; font-weight: 700; margin: 12px 0;
+    }
+    .total-final {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee;
+    }
+    .total-final-label { font-size: 16px; font-weight: 800; }
+    .total-final-vat { font-size: 12px; color: #777; margin-top: 2px; }
+    .total-final-amount { font-size: 18px; font-weight: 800; }
+
+    /* ── DELIVERY DETAILS (sidebar, step 2) ── */
+    .delivery-details-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 15px; font-weight: 700; margin: 20px 0 12px;
+    }
+    .delivery-details-title a {
+      font-size: 13px; font-weight: 400; text-decoration: underline;
+      cursor: pointer; color: #1a1a1a;
+    }
+    .detail-box {
+      background: #f7f5f2; border-radius: 6px;
+      padding: 14px 16px; margin-bottom: 8px;
+      font-size: 14px; color: #333; line-height: 1.7;
+    }
+    .detail-box-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+
+    /* ── LEGAL ── */
+    .legal-box {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid #ccc; border-radius: 8px;
+      font-size: 12px; color: #555; text-align: center; line-height: 1.65;
+    }
+
+    /* ── SUCCESS MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.visible { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 12px;
+      padding: 40px 36px; max-width: 440px; width: 90%;
+      text-align: center;
+    }
+    .modal-icon {
+      width: 72px; height: 72px; background: #3dbfbe; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .modal-icon svg { width: 36px; height: 36px; }
+    .modal-title { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+    .modal-desc { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 28px; }
+    .modal-order-num {
+      background: #f0ede8; border-radius: 8px; padding: 14px 20px;
+      font-size: 14px; margin-bottom: 28px;
+    }
+    .modal-order-num span { font-weight: 700; font-size: 16px; display: block; margin-top: 4px; }
+    .btn-modal-close {
+      display: block; width: 100%;
+      padding: 15px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 6px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ── CHAT ── */
+    .chat-btn {
+      position: fixed; right: -38px; top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      background: #1a1a1a; color: #fff; padding: 12px 20px;
+      border-radius: 999px 999px 0 0; font-size: 13px; font-weight: 600;
+      cursor: pointer; z-index: 200; user-select: none;
+      transition: right .2s; white-space: nowrap;
+    }
+    .chat-btn:hover { right: -34px; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 700px) {
+      .navbar { padding: 14px 16px; }
+
+      .page-wrap { padding: 20px 12px; }
+      .page-title { font-size: 26px; margin-bottom: 20px; }
+
+      .two-col { flex-direction: column; gap: 12px; }
+      .main-col { width: 100%; }
+      .side-col { width: 100%; order: -1; }
+
+      .wcard { padding: 18px 14px; }
+
+      .step-title { font-size: 18px; }
+
+      .addr-subtitle { font-size: 15px; margin-top: 18px; }
+
+      .delivery-option { padding: 13px 14px; }
+      .delivery-name { font-size: 14px; }
+      .delivery-desc { font-size: 12px; }
+
+      .two-fields { flex-direction: column; gap: 0; }
+
+      .pay-method { padding: 13px 14px; }
+      .pay-method-name { font-size: 14px; }
+      .blik-input { width: 100%; }
+      .btn-pay { font-size: 15px; }
+
+      .order-section-title { font-size: 18px; }
+
+      .chat-btn { display: none; }
+
+      .summary-top-title { font-size: 14px; }
+      .total-final-amount { font-size: 16px; }
+
+      .modal-box { padding: 28px 20px; }
+      .modal-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-icon" onclick="window.location.href='index.html'">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round">
+      <line x1="3" y1="6"  x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </div>
+  <div class="navbar-logo">IQOS</div>
+  <div class="nav-right">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="nav-icon cart-badge-wrap" onclick="window.location.href='koszyk.html'" style="cursor:pointer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      <div class="cart-badge" id="cartBadge">3</div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-title">Płatność</div>
+
+  <div class="two-col">
+
+    <!-- ══════════════ MAIN COLUMN ══════════════ -->
+    <div class="main-col">
+
+      <!-- ── STEP 1: ADRES ── -->
+      <div class="wcard" id="step1Card">
+        <!-- Header: default (active) state -->
+        <div class="step-header" id="step1Header">
+          <div class="step-title">1. Adres</div>
+          <div class="step-check" id="step1Check" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Normal address view -->
+        <div id="addrView">
+          <div class="addr-subtitle">
+            Adres dostawy
+            <span class="change-link" onclick="showAddrForm()">Zmień adres dostawy</span>
+          </div>
+          <div class="addr-box">
+            <div class="addr-box-label">Adres dostawy</div>
+            <div id="addrDisplay">anrdzej shwed<br>maja 123, 23<br>08-110 siedlce<br>Polska</div>
+          </div>
+
+          <div class="delivery-label">Dostawa::</div>
+          <label class="delivery-option selected" id="del1" onclick="selectDelivery('del1')">
+            <input type="radio" name="delivery" value="kurier" checked>
+            <div class="delivery-info">
+              <div class="delivery-name">Dostawa kurierem w godzinach 8-17</div>
+              <div class="delivery-desc">Pamiętaj, by odebrać swoje zamówienie osobiście</div>
+            </div>
+            <div class="delivery-price">Darmowa</div>
+          </label>
+          <label class="delivery-option" id="del2" onclick="selectDelivery('del2')">
+            <input type="radio" name="delivery" value="inpost">
+            <div class="delivery-info">
+              <div class="delivery-name">InPost Paczkomat® 24/7</div>
+              <div class="delivery-desc">Odbieraj paczki 24 godziny na dobę, 7 dni w tygodniu</div>
+            </div>
+            <div class="delivery-price">Darmowa</div>
+          </label>
+
+          <button class="btn-primary" onclick="confirmAddress()">Zapisz i kontynuuj</button>
+        </div>
+
+        <!-- Address edit form (hidden by default) -->
+        <div class="addr-form" id="addrForm">
+          <div class="addr-form-header">
+            <div class="addr-form-title">Adres dostawy</div>
+            <button class="btn-cancel" onclick="hideAddrForm()">Anuluj</button>
+          </div>
+
+          <div class="form-field">
+            <div class="form-field-inner empty">
+              <label>Imię</label>
+              <input type="text" id="fname" value="anrdzej" oninput="checkField(this)" />
+            </div>
+          </div>
+          <div class="form-field">
+            <div class="form-field-inner empty">
+              <label>Nazwisko</label>
+              <input type="text" id="lname" value="shwed" oninput="checkField(this)" />
+            </div>
+          </div>
+          <div class="form-field">
+            <div class="form-field-inner" id="streetWrap">
+              <label>Nazwa ulicy</label>
+              <input type="text" id="street" value="maja" oninput="checkField(this)" />
+              <div class="field-check">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="two-fields">
+            <div class="form-field">
+              <div class="form-field-inner" id="houseWrap">
+                <label>Numer domu</label>
+                <input type="text" id="house" value="123" oninput="checkField(this)" />
+                <div class="field-check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="form-field">
+              <div class="form-field-inner" id="aptWrap">
+                <label>Mieszkanie (Opcjonalne)</label>
+                <input type="text" id="apt" value="23" oninput="checkField(this)" />
+                <div class="field-check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-field">
+            <div class="form-field-inner" id="cityWrap">
+              <label>Miasto</label>
+              <input type="text" id="city" value="siedlce" oninput="checkField(this)" />
+              <div class="field-check">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="two-fields">
+            <div class="form-field" style="flex:0 0 140px">
+              <div class="form-field-inner" id="zipWrap">
+                <label>Kod pocztowy</label>
+                <input type="text" id="zip" value="08-110" oninput="checkField(this)" />
+                <div class="field-check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="form-field" style="flex:1">
+              <div class="form-field-inner empty">
+                <label>Kraj</label>
+                <input type="text" id="country" value="Polska" oninput="checkField(this)" />
+              </div>
+            </div>
+          </div>
+          <div class="form-field">
+            <div class="form-field-inner" id="phoneWrap">
+              <label>Numer telefonu</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:18px">🇵🇱</span>
+                <span style="font-size:13px;color:#555;font-weight:600">+48</span>
+                <input type="tel" id="phone" value="505 815 173" oninput="checkField(this)" style="flex:1" />
+              </div>
+              <div class="field-check" style="top:50%">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-save-addr" onclick="saveAddress()">Zapisz adres dostawy</button>
+        </div>
+      </div><!-- /step1Card -->
+
+      <!-- ── STEP 2: PŁATNOŚĆ ── -->
+      <div class="wcard payment-section" id="step2Card">
+        <div class="step-header">
+          <div class="step-title">2. Płatność</div>
+        </div>
+
+        <div class="payment-subtitle">Wybierz metodę płatności</div>
+        <div class="payment-secure">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Wszystkie transakcje są zabezpieczone i szyfrowane.
+        </div>
+
+        <!-- BLIK -->
+        <div class="pay-method selected" id="pm-blik" onclick="selectPayment('blik')">
+          <div class="pay-method-header">
+            <input type="radio" name="payment" value="blik" id="radio-blik" checked>
+            <label class="pay-method-name" for="radio-blik" style="cursor:pointer">BLIK</label>
+          </div>
+          <div class="blik-body" id="blik-body">
+            <div class="blik-desc">Uzyskaj kod ze swojej aplikacji bankowej.</div>
+            <div class="blik-input-label">6-cyfrowy kod</div>
+            <input class="blik-input" type="text" id="blikCode" maxlength="7" placeholder="123456"
+                   oninput="formatBlik(this)" />
+            <button class="btn-pay" onclick="submitBlik()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Kupuję i płacę
+            </button>
+          </div>
+        </div>
+
+        <!-- Przelewy24 -->
+        <div class="pay-method" id="pm-p24" onclick="selectPayment('p24')">
+          <div class="pay-method-header">
+            <input type="radio" name="payment" value="p24" id="radio-p24">
+            <label class="pay-method-name" for="radio-p24" style="cursor:pointer">Szybki przelew online (Przelewy24)</label>
+          </div>
+        </div>
+
+        <!-- Karta kredytowa -->
+        <div class="pay-method" id="pm-card" onclick="selectPayment('card')">
+          <div class="pay-method-header">
+            <input type="radio" name="payment" value="card" id="radio-card">
+            <label class="pay-method-name" for="radio-card" style="cursor:pointer">Karta kredytowa</label>
+          </div>
+        </div>
+
+        <!-- Klarna -->
+        <div class="pay-method" id="pm-klarna" onclick="selectPayment('klarna')">
+          <div class="pay-method-header">
+            <input type="radio" name="payment" value="klarna" id="radio-klarna">
+            <label class="pay-method-name" for="radio-klarna" style="cursor:pointer">Klarna (płatność odroczona)</label>
+          </div>
+        </div>
+
+        <!-- Płatność przy odbiorze -->
+        <div class="pay-method" id="pm-cod" onclick="selectPayment('cod')">
+          <div class="pay-method-header">
+            <input type="radio" name="payment" value="cod" id="radio-cod">
+            <label class="pay-method-name" for="radio-cod" style="cursor:pointer">Płatność przy odbiorze</label>
+          </div>
+        </div>
+
+        <!-- Billing address -->
+        <div class="billing-section">
+          <div class="billing-title">Adres do rozliczenia</div>
+          <label class="billing-checkbox">
+            <input type="checkbox" checked>
+            Ten sam adres do rozliczenia
+          </label>
+        </div>
+
+        <!-- Zamów -->
+        <div class="order-section">
+          <div class="order-section-title">Zamów</div>
+          <div class="order-warning">
+            <div class="order-warning-icon">⚠️</div>
+            <div>W trakcie doręczania przesyłki kurier poprosi Cię o dokument tożsamości.</div>
+          </div>
+        </div>
+      </div><!-- /step2Card -->
+
+      <!-- LEGAL -->
+      <div class="legal-box">
+        Ta strona jest dedykowana wyłącznie dla dorosłych palaczy i jest sklepem internetowym rekwizytu tytoniowego podgrzewającego tytoń. Ten produkt nie jest wolny od ryzyka i dostarcza nikotynę, która jest uzależniająca. Wyłącznie do użytku przez dorosłych.
+      </div>
+
+    </div><!-- /main-col -->
+
+    <!-- ══════════════ SIDEBAR ══════════════ -->
+    <div class="side-col">
+
+      <!-- Discount code accordion -->
+      <div class="sidebar-discount">
+        <div class="discount-toggle" onclick="toggleDiscount()">
+          <div class="discount-toggle-left">
+            <div class="discount-icon">🎟️</div>
+            <span>Kod rabatowy</span>
+          </div>
+          <div class="chevron" id="discountChevron">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+        </div>
+        <div id="discountBody" style="display:none; padding: 0 18px 16px;">
+          <input type="text" placeholder="Wpisz kod rabatowy" style="width:100%;padding:12px 14px;border:1.5px solid #ccc;border-radius:6px;font-size:14px;font-family:inherit;outline:none;margin-bottom:10px;" />
+          <button style="padding:10px 24px;border:1.5px solid #1a1a1a;border-radius:50px;background:none;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Dodaj kod</button>
+        </div>
+      </div>
+
+      <!-- Order summary -->
+      <div class="sidebar-summary">
+        <div class="summary-top">
+          <div class="summary-top-title">Podsumowanie<br>zamówienia</div>
+          <div class="summary-top-count">szt.:<br>3</div>
+        </div>
+
+        <!-- Item 1: Zniżka rejestracyjna -->
+        <div class="summary-item">
+          <div class="summary-item-name">Zniżka rejestracyjna</div>
+          <div class="summary-item-row">
+            <span>szt.: 1</span>
+            <span style="font-weight:700">99,00 zł</span>
+          </div>
+        </div>
+
+        <!-- Item 2: LEVIA -->
+        <div class="summary-item">
+          <div class="summary-item-with-img">
+            <img src="images/probkalevia.png" alt="LEVIA Alpine" class="summary-item-img"
+                 onerror="this.style.background='#e0e0e0'">
+            <div class="summary-item-info">
+              <div class="summary-item-name">Darmowa próbka LEVIA Alpine</div>
+              <div class="summary-item-type">Oferta specjalna</div>
+              <div class="summary-item-row">
+                <span>szt.: 1</span>
+                <span style="font-weight:700">0,00 zł</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 3: Darmowy -->
+        <div class="summary-item">
+          <div style="font-size:13px;color:#888;font-style:italic">Darmowy</div>
+        </div>
+
+        <hr class="totals-divider">
+        <div class="summary-totals">
+          <div class="totals-line">
+            <span>Wartość zamówienia</span>
+            <span class="val">99,00 zł</span>
+          </div>
+          <div class="totals-line">
+            <span>Koszt dostawy</span>
+            <span class="val">Darmowa</span>
+          </div>
+        </div>
+
+        <div class="zastosowane">Zastosowane zniżki</div>
+
+        <div class="total-final">
+          <div>
+            <div class="total-final-label">Łącznie</div>
+            <div class="total-final-vat">(z VAT)</div>
+          </div>
+          <div class="total-final-amount">99,00 zł</div>
+        </div>
+
+        <!-- Delivery details (shown in step 2) -->
+        <div id="deliveryDetails" style="display:none">
+          <div class="delivery-details-title">
+            Szczegóły dostawy
+            <a onclick="goBackToStep1()">Zmień</a>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Dostawa do</div>
+            <div id="sidebarAddr">anrdzej shwed<br>maja 123 23<br>08-110 siedlce<br>Polska</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Numer telefonu</div>
+            <div id="sidebarPhone">505815173</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Dostawa kurierem w godzinach 8-17</div>
+            <div style="font-size:16px;font-weight:700;margin-top:4px">0,00 zł</div>
+            <div style="font-size:13px;color:#555;margin-top:4px">Pamiętaj, by odebrać swoje zamówienie osobiście</div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /side-col -->
+
+  </div><!-- /two-col -->
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <div class="modal-title">Zamówienie złożone!</div>
+    <div class="modal-desc">
+      Twoje zamówienie zostało pomyślnie złożone i opłacone metodą BLIK.<br>
+      Potwierdzenie wyślemy na Twój adres e-mail.
+    </div>
+    <div class="modal-order-num">
+      Numer zamówienia
+      <span id="orderNum">#IQOS-2024-0001</span>
+    </div>
+    <button class="btn-modal-close" onclick="closeModal()">Przejdź do strony głównej</button>
+  </div>
+</div>
+
+<script>
+/* ── DELIVERY ── */
+function selectDelivery(id) {
+  ['del1','del2'].forEach(d => {
+    const el = document.getElementById(d);
+    el.classList.toggle('selected', d === id);
+    el.querySelector('input[type="radio"]').checked = (d === id);
+  });
+}
+
+/* ── ADDRESS FORM ── */
+function showAddrForm() {
+  document.getElementById('addrView').style.display = 'none';
+  document.getElementById('addrForm').classList.add('visible');
+  document.getElementById('step1Header').style.display = 'none';
+}
+function hideAddrForm() {
+  document.getElementById('addrView').style.display = 'block';
+  document.getElementById('addrForm').classList.remove('visible');
+  document.getElementById('step1Header').style.display = 'flex';
+}
+function checkField(input) {
+  const wrap = input.closest('.form-field-inner');
+  if (input.value.trim()) {
+    wrap.style.borderColor = '#3dbfbe';
+  } else {
+    wrap.style.borderColor = '#ddd';
+  }
+}
+function saveAddress() {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const street = document.getElementById('street').value.trim();
+  const house = document.getElementById('house').value.trim();
+  const apt = document.getElementById('apt').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const zip = document.getElementById('zip').value.trim();
+  const phone = document.getElementById('phone').value.replace(/\s/g,'');
+
+  const addrLine = `${fname} ${lname}<br>${street} ${house}${apt ? ', '+apt : ''}<br>${zip} ${city}<br>Polska`;
+  document.getElementById('addrDisplay').innerHTML = addrLine;
+  document.getElementById('sidebarAddr').innerHTML =
+    `${fname} ${lname}<br>${street} ${house}${apt ? ' '+apt : ''}<br>${zip} ${city}<br>Polska`;
+  document.getElementById('sidebarPhone').textContent = phone;
+
+  hideAddrForm();
+}
+
+/* ── CONFIRM ADDRESS → show payment ── */
+function confirmAddress() {
+  // Mark step 1 as done
+  document.getElementById('step1Check').style.display = 'flex';
+  document.getElementById('step1Header').querySelector('.step-title').style.fontSize = '20px';
+
+  // Collapse address view to just the header with check
+  document.getElementById('addrView').style.display = 'none';
+  document.getElementById('addrForm').classList.remove('visible');
+
+  // Show step 2
+  document.getElementById('step2Card').classList.add('visible');
+
+  // Show delivery details in sidebar
+  document.getElementById('deliveryDetails').style.display = 'block';
+
+  // Scroll to step 2
+  document.getElementById('step2Card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function goBackToStep1() {
+  document.getElementById('step1Check').style.display = 'none';
+  document.getElementById('addrView').style.display = 'block';
+  document.getElementById('step2Card').classList.remove('visible');
+  document.getElementById('deliveryDetails').style.display = 'none';
+}
+
+/* ── PAYMENT METHOD ── */
+function selectPayment(method) {
+  const methods = ['blik','p24','card','klarna','cod'];
+  methods.forEach(m => {
+    const el = document.getElementById('pm-'+m);
+    el.classList.toggle('selected', m === method);
+    document.getElementById('radio-'+m).checked = (m === method);
+  });
+  // Show/hide BLIK body
+  document.getElementById('blik-body').style.display = (method === 'blik') ? 'block' : 'none';
+}
+
+/* ── BLIK FORMAT ── */
+function formatBlik(input) {
+  let val = input.value.replace(/\D/g,'').slice(0,6);
+  input.value = val;
+}
+
+/* ── SUBMIT BLIK ── */
+function submitBlik() {
+  const code = document.getElementById('blikCode').value.replace(/\D/g,'');
+  if (code.length !== 6) {
+    document.getElementById('blikCode').style.borderColor = '#e53935';
+    document.getElementById('blikCode').focus();
+    return;
+  }
+  document.getElementById('blikCode').style.borderColor = '#ccc';
+  // Generate random order number
+  const num = 'IQOS-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('orderNum').textContent = '#' + num;
+  document.getElementById('successModal').classList.add('visible');
+}
+
+/* ── CLOSE MODAL ── */
+function closeModal() {
+  document.getElementById('successModal').classList.remove('visible');
+  window.location.href = 'index.html';
+}
+
+/* ── DISCOUNT ACCORDION ── */
+function toggleDiscount() {
+  const body = document.getElementById('discountBody');
+  const chevron = document.getElementById('discountChevron');
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  chevron.classList.toggle('open', !open);
+}
+
+/* ── CART BADGE ── */
+(function() {
+  try {
+    const cart = JSON.parse(localStorage.getItem('iqos_cart') || '[]');
+    const qty = cart.reduce((s,i) => s + (i.qty||1), 0);
+    const badge = document.getElementById('cartBadge');
+    badge.textContent = qty || 3;
+    badge.style.display = 'flex';
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

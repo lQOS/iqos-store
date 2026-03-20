@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQOS - Koszyk</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: sticky; top: 0; z-index: 200;
+      background: #fff; border-bottom: 1px solid #eee;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+    }
+    .nav-icon { cursor: pointer; display: flex; align-items: center; }
+    .nav-icon svg { width: 24px; height: 24px; }
+    .navbar-logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+    .nav-right { display: flex; gap: 16px; align-items: center; }
+    .cart-badge-wrap { position: relative; }
+    .cart-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: #3dbfbe; color: #fff;
+      width: 18px; height: 18px; border-radius: 50%;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── TEAL SUMMARY BAR (sticky) ── */
+    .cart-summary {
+      position: sticky; top: 57px; z-index: 150;
+      background: #3dbfbe;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .summary-label { font-size: 15px; font-weight: 500; color: #0d2626; margin-bottom: 2px; }
+    .summary-amount { font-size: 26px; font-weight: 800; color: #0d2626; margin-bottom: 14px; }
+    .summary-checkout-btn {
+      background: #1a1a1a; color: #fff; border: none;
+      border-radius: 50px; padding: 14px 44px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .summary-checkout-btn:hover { opacity: .87; }
+
+    /* ── WHITE CARD SECTION ── */
+    .white-card {
+      background: #fff;
+      margin-bottom: 8px;
+      padding: 20px 16px;
+    }
+    .white-card:first-of-type { margin-top: 0; }
+
+    /* ── CART ITEM ── */
+    .cart-item {
+      display: flex; gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-img {
+      width: 72px; height: 92px;
+      object-fit: contain;
+      background: #f5f5f5; border-radius: 8px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .cart-item-img-placeholder {
+      width: 72px; height: 92px;
+      background: #f0f0f0; border-radius: 8px;
+      flex-shrink: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cart-item-img-placeholder svg { width: 28px; height: 28px; }
+    .cart-item-details { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .cart-item-name { font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1.3; }
+    .cart-item-name:hover { text-decoration: underline; }
+    .cart-item-price-right { font-size: 14px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .cart-item-color { font-size: 13px; color: #555; margin-bottom: 2px; }
+    .cart-item-discount { font-size: 13px; color: #555; margin-bottom: 10px; }
+    .cart-item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .remove-btn {
+      font-size: 13px; text-decoration: underline; cursor: pointer;
+      background: none; border: none; padding: 0; color: #1a1a1a;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 14px; }
+    .qty-btn {
+      width: 30px; height: 30px;
+      border: 1.5px solid #1a1a1a; border-radius: 50%;
+      background: none; cursor: pointer; font-size: 18px; font-weight: 300;
+      display: flex; align-items: center; justify-content: center; color: #1a1a1a;
+      line-height: 1;
+    }
+    .qty-btn:hover { background: #f5f5f5; }
+    .qty-num { font-size: 15px; font-weight: 600; min-width: 18px; text-align: center; }
+
+    /* ── FREE PRODUCT ── */
+    .section-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+    .free-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid #e0e0e0; border-radius: 10px;
+      margin-bottom: 10px; cursor: pointer;
+      transition: border-color .15s;
+    }
+    .free-item.selected { border-color: #3dbfbe; }
+    .free-item-img {
+      width: 52px; height: 52px; object-fit: contain;
+      border-radius: 4px; flex-shrink: 0;
+    }
+    .free-item-img-ph {
+      width: 52px; height: 52px; background: #eee; border-radius: 4px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: #aaa; text-align: center;
+    }
+    .free-item-name { font-size: 14px; font-weight: 600; }
+    .free-item-x {
+      width: 38px; height: 38px; border: 1.5px solid #bbb; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #999; font-size: 22px; flex-shrink: 0; font-weight: 300;
+    }
+
+    /* ── CONDITIONS TEXT ── */
+    .conditions-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .conditions-text { font-size: 13px; color: #333; line-height: 1.65; margin-bottom: 8px; }
+    .totals-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-top: 1px solid #eee; font-size: 14px;
+    }
+    .totals-row .label { color: #333; display: flex; align-items: center; gap: 6px; }
+    .totals-row .val { font-weight: 700; }
+    .info-circle {
+      width: 18px; height: 18px; border: 1.5px solid #bbb; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #999; cursor: pointer;
+    }
+
+    /* ── DISCOUNT CODE ── */
+    .discount-input {
+      width: 100%; padding: 14px 16px;
+      border: 1.5px solid #ccc; border-radius: 10px;
+      font-size: 14px; margin-bottom: 12px; outline: none;
+      font-family: inherit;
+    }
+    .discount-input:focus { border-color: #3dbfbe; }
+    .discount-btn {
+      padding: 11px 24px; border: 1.5px solid #1a1a1a; border-radius: 50px;
+      background: none; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .discount-btn:hover { background: #f5f5f5; }
+
+    /* ── RAZEM ── */
+    .razem-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .razem-label-group .razem-label { font-size: 18px; font-weight: 800; }
+    .razem-vat { font-size: 12px; color: #777; margin-top: 2px; }
+    .razem-amount { font-size: 18px; font-weight: 800; }
+    .checkout-btn-right {
+      display: block; margin-left: auto;
+      padding: 14px 28px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 50px; font-size: 15px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .checkout-btn-right:hover { opacity: .87; }
+
+    /* ── PAYMENT + GUARANTEES ── */
+    .payment-section-label { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .payment-logos { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pay-logo {
+      height: 30px; padding: 0 10px;
+      border: 1px solid #ddd; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .pay-visa { background: #1a1f71; color: #fff; font-style: italic; letter-spacing: 1px; }
+    .pay-mc { padding: 0 8px; }
+    .pay-p24 { color: #c0281e; font-size: 11px; }
+    .pay-blik { background: #000; color: #e91e8c; font-size: 13px; letter-spacing: 1px; }
+
+    .guarantees-section { padding-top: 20px; }
+    .guarantees-label { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .guarantee-item { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 14px; }
+    .g-check {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #3dbfbe; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: bold; flex-shrink: 0;
+    }
+
+    /* ── DARK SECTION ── */
+    .footer-dark { background: #2d2c38; padding: 32px 16px 28px; }
+    .footer-benefits {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px; text-align: center; margin-bottom: 28px;
+    }
+    .footer-benefit-icon { margin-bottom: 10px; }
+    .footer-benefit-icon svg { width: 52px; height: 52px; }
+    .footer-benefit-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 4px; }
+    .footer-benefit-desc { font-size: 11px; color: #aaa; line-height: 1.4; }
+    .footer-logos-wrap { border-top: 1px solid #3d3c48; padding-top: 24px; text-align: center; }
+    .footer-logos-label { font-size: 12px; color: #aaa; margin-bottom: 12px; }
+    .footer-logos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .footer-pay-logo {
+      height: 28px; padding: 0 8px;
+      border: 1px solid #555; border-radius: 4px;
+      display: flex; align-items: center;
+      font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap;
+    }
+    .footer-pay-visa { background: #1a1f71; font-style: italic; }
+    .footer-pay-blik { background: #111; color: #e91e8c; }
+    .footer-pay-klarna { background: #ffb3c7; color: #000; }
+    .footer-partner { margin-top: 20px; }
+    .footer-partner-label { font-size: 12px; color: #aaa; margin-bottom: 8px; }
+    .dhl-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #fc0; padding: 6px 20px; border-radius: 4px;
+      font-size: 16px; font-weight: 900; color: #d0021b; letter-spacing: 1px;
+    }
+
+    /* ── LEGAL ── */
+    .legal-box {
+      margin: 16px; padding: 18px;
+      border: 1px solid #ccc; border-radius: 8px;
+      font-size: 12px; color: #555; text-align: center; line-height: 1.65;
+    }
+
+    /* ── CHAT ── */
+    .chat-btn {
+      position: fixed; right: -38px; top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      background: #1a1a1a; color: #fff; padding: 12px 20px;
+      border-radius: 999px 999px 0 0; font-size: 13px; font-weight: 600;
+      cursor: pointer; z-index: 200; user-select: none;
+      transition: right .2s; white-space: nowrap;
+    }
+    .chat-btn:hover { right: -34px; }
+
+    /* ── EMPTY CART ── */
+    .empty-cart {
+      padding: 60px 16px; text-align: center; background: #fff;
+    }
+    .empty-cart-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-cart-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .empty-cart-desc { font-size: 14px; color: #777; margin-bottom: 24px; }
+    .empty-cart-btn {
+      padding: 14px 32px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 50px; font-size: 15px; font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-icon" onclick="window.location.href='index.html'">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round">
+      <line x1="3" y1="6"  x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </div>
+  <div class="navbar-logo">IQOS</div>
+  <div class="nav-right">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="nav-icon cart-badge-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      <div class="cart-badge" id="cartBadge">0</div>
+    </div>
+  </div>
+</nav>
+
+<!-- TEAL SUMMARY BAR (sticky) -->
+<div class="cart-summary" id="cartSummary">
+  <div class="summary-label">Wartość zamówienia:</div>
+  <div class="summary-amount" id="summaryTotal">0,00 zł</div>
+  <button class="summary-checkout-btn" onclick="window.location.href='platnosc.html'">Przejdź do płatności</button>
+</div>
+
+<!-- CART ITEMS -->
+<div class="white-card" id="cartItemsSection">
+  <div id="cartItemsList"></div>
+</div>
+
+<!-- FREE PRODUCT -->
+<div class="white-card" id="freeProductSection" style="display:none">
+  <div class="section-title">Darmowy produkt</div>
+  <div class="free-item selected">
+    <img src="images/probkalevia.png" alt="LEVIA Alpine" class="free-item-img">
+    <div class="free-item-name">Darmowa próbka LEVIA Alpine</div>
+  </div>
+  <div class="free-item">
+    <div class="free-item-x">×</div>
+    <div class="free-item-name">Rezygnuję z oferty specjalnej</div>
+  </div>
+</div>
+
+<!-- PROMO CONDITIONS -->
+<div class="white-card" id="conditionsSection" style="display:none">
+  <div class="conditions-title">Warunki "Specjalnej Oferty"</div>
+  <p class="conditions-text">Do każdego zamówienia zawierającego co najmniej jedno urządzenie <b>IQOS ILUMA</b> – 1 paczka wkładów TEREA, DELIA lub LEVIA w prezencie.</p>
+  <p class="conditions-text">Do zamówienia zawierającego urządzenie <b>lil SOLID</b> – 1 paczka wkładów Fiit w prezencie.</p>
+  <p class="conditions-text">Do zamówienia zawierającego urządzenia <b>IQOS ILUMA i lil SOLID</b> – 1 paczka wkładów TEREA, DELIA lub LEVIA oraz 1 paczka wkładów Fiit.</p>
+  <p class="conditions-text">Jeśli chcesz wziąć udział w niepublicznej promocji, wybierz wariant wkładów z powyższej listy.</p>
+  <p class="conditions-text">Niepubliczna promocja pn. "Specjalna Oferta" organizowana jest przez PMPL-D wyłącznie dla konsumentów zarejestrowanych w bazie PMPL-D.</p>
+
+  <div class="totals-row">
+    <span class="label">Wartość zamówienia</span>
+    <span class="val" id="conditionsTotal">0,00 zł</span>
+  </div>
+  <div class="totals-row">
+    <span class="label">Koszt dostawy <span class="info-circle">i</span></span>
+    <span class="val">Darmowa</span>
+  </div>
+</div>
+
+<!-- DISCOUNT CODE -->
+<div class="white-card" id="discountSection" style="display:none">
+  <input class="discount-input" type="text" placeholder="Wpisz kod rabatowy lub polecający">
+  <button class="discount-btn">Dodaj kod</button>
+
+  <div style="height:20px"></div>
+
+  <div class="razem-row">
+    <div class="razem-label-group">
+      <div class="razem-label">Razem</div>
+      <div class="razem-vat">(z VAT)</div>
+    </div>
+    <div class="razem-amount" id="razemTotal">0,00 zł</div>
+  </div>
+  <button class="checkout-btn-right" onclick="window.location.href='platnosc.html'">Przejdź do płatności</button>
+
+  <!-- PAYMENT LOGOS -->
+  <div style="height:24px"></div>
+  <div class="payment-section-label">Akceptujemy:</div>
+  <div class="payment-logos">
+    <div class="pay-logo pay-visa">VISA</div>
+    <div class="pay-logo pay-mc">
+      <svg width="36" height="22" viewBox="0 0 36 22">
+        <circle cx="13" cy="11" r="10" fill="#EB001B"/>
+        <circle cx="23" cy="11" r="10" fill="#F79E1B"/>
+        <path d="M18 4a10 10 0 0 1 0 14A10 10 0 0 1 18 4z" fill="#FF5F00"/>
+      </svg>
+    </div>
+    <div class="pay-logo pay-p24">Przelewy24</div>
+    <div class="pay-logo pay-blik">blik</div>
+  </div>
+
+  <!-- GUARANTEES -->
+  <div class="guarantees-section">
+    <div class="guarantees-label">Zapewniamy:</div>
+    <div class="guarantee-item"><div class="g-check">✓</div> Darmową dostawę</div>
+    <div class="guarantee-item"><div class="g-check">✓</div> 60 dni na bezpłatny zwrot</div>
+    <div class="guarantee-item"><div class="g-check">✓</div> Płatność po 30 dniach</div>
+    <div class="guarantee-item"><div class="g-check">✓</div> Bezpieczeństwo danych</div>
+  </div>
+</div>
+
+<!-- DARK FOOTER SECTION -->
+<div class="footer-dark" id="footerDarkSection" style="display:none">
+  <div class="footer-benefits">
+    <!-- Truck -->
+    <div>
+      <div class="footer-benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="18" width="32" height="22" rx="2"/>
+          <path d="M36 28h8l6 8v6h-6"/>
+          <circle cx="12" cy="42" r="4"/>
+          <circle cx="42" cy="42" r="4"/>
+          <text x="10" y="14" font-size="7" fill="#fff" stroke="none" font-family="sans-serif" font-weight="700">DARMOWA</text>
+        </svg>
+      </div>
+      <div class="footer-benefit-name">Darmowa dostawa</div>
+      <div class="footer-benefit-desc">We współpracy z DHL</div>
+    </div>
+    <!-- Calendar 30 -->
+    <div>
+      <div class="footer-benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+          <rect x="6" y="12" width="44" height="36" rx="4"/>
+          <line x1="6" y1="22" x2="50" y2="22"/>
+          <line x1="18" y1="6" x2="18" y2="18"/>
+          <line x1="38" y1="6" x2="38" y2="18"/>
+          <text x="17" y="42" font-size="16" fill="#fff" stroke="none" font-family="sans-serif" font-weight="700">30</text>
+        </svg>
+      </div>
+      <div class="footer-benefit-name">Kup teraz. Zapłać za 30 dni z Klarną.</div>
+      <div class="footer-benefit-desc">Skorzystaj z płatności odroczonych.</div>
+    </div>
+    <!-- Circle 60 -->
+    <div>
+      <div class="footer-benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="28" cy="30" r="20"/>
+          <path d="M28 10 A20 20 0 0 1 48 30" stroke-dasharray="4 2"/>
+          <path d="M44 14 l4 4 -4 4" stroke-width="1.5"/>
+          <text x="14" y="35" font-size="16" fill="#fff" stroke="none" font-family="sans-serif" font-weight="700">60</text>
+        </svg>
+      </div>
+      <div class="footer-benefit-name">Kup i używaj przez 60 dni</div>
+      <div class="footer-benefit-desc">Zostawiasz czy zwracasz? Decyzja jest Twoja.</div>
+    </div>
+  </div>
+
+  <div class="footer-logos-wrap">
+    <div class="footer-logos-label">Akceptujemy płatność:</div>
+    <div class="footer-logos">
+      <div class="footer-pay-logo footer-pay-visa">VISA</div>
+      <div class="footer-pay-logo" style="background:#fff; color:#000;">
+        <svg width="36" height="20" viewBox="0 0 36 20">
+          <circle cx="12" cy="10" r="9" fill="#EB001B"/>
+          <circle cx="24" cy="10" r="9" fill="#F79E1B"/>
+          <path d="M18 3a9 9 0 0 1 0 14A9 9 0 0 1 18 3z" fill="#FF5F00"/>
+        </svg>
+      </div>
+      <div class="footer-pay-logo" style="border-color:#888; color:#e0e0e0; font-size:10px;">Przelewy24</div>
+      <div class="footer-pay-logo footer-pay-klarna">klarna</div>
+    </div>
+    <div class="footer-partner">
+      <div class="footer-partner-label">Partner logistyczny</div>
+      <div class="dhl-logo">DHL</div>
+    </div>
+  </div>
+</div>
+
+<!-- LEGAL -->
+<div class="legal-box" id="legalBox" style="display:none">
+  Ta strona jest dedykowana wyłącznie dla dorosłych palaczy i jest sklepem internetowym rekwizytu tytoniowego podgrzewającego tytoń. Ten produkt nie jest wolny od ryzyka i dostarcza nikotynę, która jest uzależniająca. Wyłącznie do użytku przez dorosłych.
+</div>
+
+<!-- EMPTY CART -->
+<div class="empty-cart" id="emptyCart" style="display:none">
+  <div class="empty-cart-icon">🛒</div>
+  <div class="empty-cart-title">Twój koszyk jest pusty</div>
+  <div class="empty-cart-desc">Dodaj produkty, aby kontynuować zakupy.</div>
+  <button class="empty-cart-btn" onclick="window.location.href='index.html'">Przejdź do sklepu</button>
+</div>
+
+
+<script>
+const CART_KEY = 'iqos_cart';
+
+const DEMO_CART = [
+  {
+    id: 'iluma-i-one',
+    name: 'IQOS ILUMA i ONE',
+    price: 49,
+    priceStr: '49,00 zł',
+    colorKey: 'mint',
+    colorName: 'Jade Green',
+    img: 'images/iluma-i-one-mint.jpg',
+    qty: 2
+  }
+];
+
+function getCart() {
+  try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveCart(cart) {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function formatPrice(num) {
+  return num.toFixed(2).replace('.', ',') + ' zł';
+}
+
+function calcTotal(cart) {
+  return cart.reduce((s, item) => s + item.price * item.qty, 0);
+}
+
+function updateSummary(cart) {
+  const total = calcTotal(cart);
+  const totalStr = formatPrice(total);
+  document.getElementById('summaryTotal').textContent = totalStr;
+  document.getElementById('conditionsTotal').textContent = totalStr;
+  document.getElementById('razemTotal').textContent = totalStr;
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = totalQty;
+  badge.style.display = totalQty > 0 ? 'flex' : 'none';
+}
+
+function renderCart(cart) {
+  const listEl = document.getElementById('cartItemsList');
+  listEl.innerHTML = '';
+
+  cart.forEach((item, idx) => {
+    const imgSrc = item.img || '';
+    const productUrl = `product.html?id=${item.id}`;
+
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <img class="cart-item-img" src="${imgSrc}" alt="${item.name}"
+           onerror="this.style.display='none'; this.nextSibling.style.display='flex'"
+           onclick="window.location.href='${productUrl}'">
+      <div class="cart-item-img-placeholder" style="display:none" onclick="window.location.href='${productUrl}'">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" stroke-linecap="round">
+          <rect x="3" y="6" width="18" height="15" rx="2"/>
+          <circle cx="12" cy="13.5" r="3.5"/>
+        </svg>
+      </div>
+      <div class="cart-item-details">
+        <div class="cart-item-top">
+          <div class="cart-item-name" onclick="window.location.href='${productUrl}'">${item.name}</div>
+          <div class="cart-item-price-right">${formatPrice(item.price * item.qty)}</div>
+        </div>
+        <div class="cart-item-color">${item.colorName || ''}</div>
+        <div class="cart-item-discount">Zniżka rejestracyjna</div>
+        <div class="cart-item-bottom">
+          <button class="remove-btn" onclick="removeItem(${idx})">Usuń produkt</button>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+            <span class="qty-num" id="qty-${idx}">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+
+  updateSummary(cart);
+}
+
+function changeQty(idx, delta) {
+  const cart = getCart();
+  if (!cart[idx]) return;
+  cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+  saveCart(cart);
+  renderCart(cart);
+}
+
+function removeItem(idx) {
+  const cart = getCart();
+  cart.splice(idx, 1);
+  saveCart(cart);
+  if (cart.length === 0) {
+    showEmpty();
+  } else {
+    renderCart(cart);
+  }
+}
+
+function showEmpty() {
+  document.getElementById('cartSummary').style.display = 'none';
+  document.getElementById('cartItemsSection').style.display = 'none';
+  document.getElementById('freeProductSection').style.display = 'none';
+  document.getElementById('conditionsSection').style.display = 'none';
+  document.getElementById('discountSection').style.display = 'none';
+  document.getElementById('footerDarkSection').style.display = 'none';
+  document.getElementById('legalBox').style.display = 'none';
+  document.getElementById('emptyCart').style.display = 'block';
+}
+
+function showCartSections() {
+  document.getElementById('freeProductSection').style.display = 'block';
+  document.getElementById('conditionsSection').style.display = 'block';
+  document.getElementById('discountSection').style.display = 'block';
+  document.getElementById('footerDarkSection').style.display = 'block';
+  document.getElementById('legalBox').style.display = 'block';
+}
+
+function init() {
+  let cart = getCart();
+  if (cart.length === 0) {
+    cart = DEMO_CART;
+    saveCart(cart);
+  }
+  if (cart.length === 0) {
+    showEmpty();
+  } else {
+    renderCart(cart);
+    showCartSections();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

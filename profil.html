@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQOS - Mój profil</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      border-bottom: 1px solid #eee;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-icon { cursor: pointer; display: flex; align-items: center; }
+    .nav-icon svg { width: 24px; height: 24px; }
+    .navbar-logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
+
+    /* ── MENU OVERLAY ── */
+    .menu-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.35);
+      z-index: 300; opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .menu-overlay.open { opacity: 1; pointer-events: all; }
+
+    /* ── MENU DRAWER ── */
+    .menu-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 100%; max-width: 480px; background: #fff;
+      z-index: 400; transform: translateX(-100%);
+      transition: transform .28s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column;
+    }
+    .menu-drawer.open { transform: translateX(0); }
+    .menu-close-row {
+      display: flex; justify-content: flex-end;
+      padding: 18px 20px 10px; border-bottom: 1px solid #eee;
+    }
+    .menu-close-btn { background: none; border: none; cursor: pointer; display: flex; align-items: center; }
+    .menu-close-btn svg { width: 22px; height: 22px; }
+    .menu-items { flex: 1; overflow-y: auto; padding: 8px 0; }
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 24px; cursor: pointer;
+      border-bottom: 1px solid #f0f0f0; transition: background .15s;
+    }
+    .menu-item:hover { background: #f8f8f8; }
+    .menu-item-left { display: flex; flex-direction: column; gap: 2px; }
+    .menu-item-title { font-size: 18px; font-weight: 800; color: #1a1a1a; line-height: 1.2; }
+    .menu-item-title.small { font-size: 15px; font-weight: 500; }
+    .menu-item-sub { font-size: 13px; color: #555; }
+    .menu-item-arrow { color: #1a1a1a; font-size: 20px; font-weight: 300; flex-shrink: 0; }
+    .menu-bottom { padding: 20px 24px; border-top: 1px solid #eee; }
+    .menu-bottom-link { font-size: 15px; font-weight: 500; cursor: pointer; padding: 4px 0; }
+    .menu-bottom-link:hover { text-decoration: underline; }
+
+    /* ── SUBMENU ── */
+    .submenu-panel {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 100%; max-width: 480px; background: #fff;
+      z-index: 500; transform: translateX(100%);
+      transition: transform .28s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column;
+    }
+    .submenu-panel.open { transform: translateX(0); }
+    .submenu-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 18px 20px; border-bottom: 1px solid #eee;
+    }
+    .submenu-back { background: none; border: none; cursor: pointer; display: flex; align-items: center; }
+    .submenu-back svg { width: 22px; height: 22px; }
+    .submenu-title { font-size: 18px; font-weight: 800; }
+    .submenu-close { margin-left: auto; background: none; border: none; cursor: pointer; display: flex; align-items: center; }
+    .submenu-close svg { width: 22px; height: 22px; }
+    .submenu-items { padding: 8px 0; }
+    .submenu-item { padding: 20px 24px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background .15s; }
+    .submenu-item:hover { background: #f8f8f8; }
+    .submenu-item-name { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+    .submenu-item-price { font-size: 13px; color: #555; }
+
+    .wyloguj {
+      font-size: 15px;
+      color: #1a1a1a;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+    .wyloguj:hover { opacity: .7; }
+
+    /* ── HERO ── */
+    .hero {
+      background: #f0ede8;
+      padding: 40px 40px 44px;
+      text-align: center;
+    }
+    .hero-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page-layout {
+      flex: 1;
+      display: flex;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 48px 40px 80px;
+      gap: 60px;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+    }
+    .side-link {
+      font-size: 16px;
+      font-weight: 700;
+      color: #888;
+      margin-bottom: 28px;
+      cursor: pointer;
+      transition: color .15s;
+    }
+    .side-link:hover { color: #1a1a1a; }
+    .side-link.active {
+      color: #1a1a1a;
+      text-decoration: underline;
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      flex: 1;
+      min-width: 0;
+    }
+    .content.hidden { display: none; }
+
+    /* ── SECTION ── */
+    .section {
+      padding-bottom: 36px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .section:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .section-header {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .edit-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      color: #1a1a1a;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+    .edit-btn:hover { opacity: .7; }
+    .edit-btn svg { width: 18px; height: 18px; }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    .section-title.upper {
+      text-transform: uppercase;
+      font-size: 16px;
+      letter-spacing: .5px;
+    }
+
+    /* ── INFO GRID ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr 220px 1fr;
+      gap: 18px 8px;
+      align-items: start;
+    }
+    .info-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a1a;
+      padding-top: 2px;
+    }
+    .info-value {
+      font-size: 14px;
+      color: #1a1a1a;
+    }
+    .info-fullrow {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 8px;
+    }
+
+    /* ── EMAIL SECTION ── */
+    .email-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .email-label { font-weight: 700; min-width: 130px; }
+    .email-value { color: #1a1a1a; }
+
+    /* ── CHECKBOXES (view mode) ── */
+    .check-view {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #1a1a1a;
+      line-height: 1.6;
+    }
+    .check-view:last-child { margin-bottom: 0; }
+    .check-icon {
+      width: 22px; height: 22px; flex-shrink: 0;
+      border: 1.5px solid #bbb; border-radius: 4px;
+      background: #e8e8e8;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+    }
+    .check-icon svg { width: 13px; height: 13px; display: none; }
+    .check-icon.checked { border-color: #888; background: #c8c8c8; }
+    .check-icon.checked svg { display: block; }
+    .check-link { color: #1a1a1a; text-decoration: underline; cursor: pointer; }
+    .important-title { font-weight: 700; }
+
+    /* ── ORDERS ── */
+    .orders-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 32px;
+    }
+    .order-card {
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .order-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr 200px 1fr;
+      gap: 14px 8px;
+      align-items: start;
+    }
+    .order-expand {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .expand-btn {
+      width: 36px; height: 36px;
+      border: 1.5px solid #1a1a1a; border-radius: 50%;
+      background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; line-height: 1; color: #1a1a1a;
+      font-family: inherit;
+      transition: background .15s;
+    }
+    .expand-btn:hover { background: #f5f5f5; }
+
+    /* ── EDIT FORM ── */
+    .edit-form { display: none; }
+    .edit-form.active { display: block; }
+    .view-data { display: block; }
+    .view-data.hidden { display: none; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 13px; font-weight: 600; color: #555; }
+    .form-input {
+      border: 1.5px solid #ddd; border-radius: 6px;
+      padding: 12px 14px; font-size: 14px; font-family: inherit;
+      color: #1a1a1a; outline: none;
+      transition: border-color .15s;
+    }
+    .form-input:focus { border-color: #1a1a1a; }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn-save {
+      padding: 12px 28px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 6px; font-size: 14px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: opacity .2s;
+    }
+    .btn-save:hover { opacity: .85; }
+    .btn-cancel {
+      padding: 12px 28px; background: none; color: #1a1a1a;
+      border: 1.5px solid #1a1a1a; border-radius: 6px; font-size: 14px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: background .15s;
+    }
+    .btn-cancel:hover { background: #f5f5f5; }
+
+    /* ── MARKETING EDIT ── */
+    .check-row-edit {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #1a1a1a;
+      line-height: 1.6;
+      cursor: pointer;
+    }
+    .check-box-edit {
+      width: 22px; height: 22px; flex-shrink: 0;
+      border: 1.5px solid #bbb; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .15s, background .15s;
+      cursor: pointer; margin-top: 1px;
+    }
+    .check-box-edit.checked { border-color: #1a1a1a; background: #1a1a1a; }
+    .check-box-edit.checked svg { display: block; }
+    .check-box-edit svg { display: none; width: 14px; height: 14px; }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: #fff;
+      border-top: 1.5px solid #1a1a1a;
+      padding: 24px 40px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.6;
+      color: #1a1a1a;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .navbar { padding: 14px 20px; }
+      .hero { padding: 28px 20px 32px; }
+      .hero-title { font-size: 24px; }
+      .page-layout { flex-direction: column; padding: 28px 20px 60px; gap: 28px; }
+      .sidebar { width: 100%; display: flex; gap: 28px; flex-wrap: wrap; }
+      .side-link { margin-bottom: 0; }
+      .info-grid { grid-template-columns: 130px 1fr; }
+      .info-fullrow { grid-template-columns: 130px 1fr; }
+      .order-grid { grid-template-columns: 130px 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .footer { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-icon" onclick="openMenu()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round">
+      <line x1="3" y1="6"  x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </div>
+  <div class="navbar-logo" onclick="window.location.href='index.html'">IQOS</div>
+  <button class="wyloguj" onclick="logout()">Wyloguj</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1 class="hero-title">Witaj <span id="heroName">...</span></h1>
+</div>
+
+<!-- PAGE LAYOUT -->
+<div class="page-layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="side-link active" id="nav-konto" onclick="showSection('konto')">Moje konto</div>
+    <div class="side-link" id="nav-historia" onclick="showSection('historia')">Historia zamówień</div>
+  </nav>
+
+  <!-- MOJE KONTO -->
+  <div class="content" id="content-konto">
+
+    <!-- ── DANE KONTAKTOWE ── -->
+    <div class="section">
+      <div class="section-header">
+        <button class="edit-btn" id="editContactBtn" onclick="toggleEditContact()">
+          Edytuj
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="section-title">Dane kontaktowe</div>
+
+      <!-- VIEW MODE -->
+      <div class="view-data" id="viewContact">
+        <div class="info-grid">
+          <div class="info-fullrow">
+            <span class="info-label">Imię i nazwisko</span>
+            <span class="info-value" id="viewFullName">—</span>
+          </div>
+          <span class="info-label">Data urodzenia</span>
+          <span class="info-value" id="viewBirthDate">—</span>
+          <span class="info-label">Numer telefonu komórkowego</span>
+          <span class="info-value" id="viewPhone">—</span>
+          <span class="info-label">Tytuł</span>
+          <span class="info-value" id="viewTitle">—</span>
+          <span class="info-label">Język</span>
+          <span class="info-value" id="viewLanguage">—</span>
+        </div>
+      </div>
+
+      <!-- EDIT MODE -->
+      <div class="edit-form" id="editContact">
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Imię</label>
+            <input class="form-input" id="editFirstName" type="text" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Nazwisko</label>
+            <input class="form-input" id="editLastName" type="text" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Data urodzenia (DD/MM/RRRR)</label>
+            <input class="form-input" id="editBirthDate" type="text" placeholder="DD/MM/RRRR" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Numer telefonu komórkowego</label>
+            <input class="form-input" id="editPhone" type="tel" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Tytuł</label>
+            <input class="form-input" id="editTitle" type="text" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Język</label>
+            <input class="form-input" id="editLanguage" type="text" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" onclick="saveContact()">Zapisz</button>
+          <button class="btn-cancel" onclick="cancelEditContact()">Anuluj</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INFORMACJE O DOSTAWIE ── -->
+    <div class="section">
+      <div class="section-title upper">Informacje o dostawie</div>
+      <div class="info-grid">
+        <span class="info-label">Kraj</span>
+        <span class="info-value" id="viewCountry">—</span>
+      </div>
+    </div>
+
+    <!-- ── E-MAIL ── -->
+    <div class="section">
+      <div class="section-title">E-mail</div>
+      <div class="email-row">
+        <span class="email-label">Login:</span>
+        <span class="email-value" id="viewLoginEmail">—</span>
+      </div>
+      <div class="email-row">
+        <span class="email-label">Adres e-mail:</span>
+        <span class="email-value" id="viewEmail">—</span>
+      </div>
+    </div>
+
+    <!-- ── KOMUNIKACJA MARKETINGOWA ── -->
+    <div class="section">
+      <div class="section-header">
+        <button class="edit-btn" id="editMarketingBtn" onclick="toggleEditMarketing()">
+          Edytuj
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="section-title">Komunikacja marketingowa</div>
+
+      <!-- VIEW MODE -->
+      <div class="view-data" id="viewMarketing">
+        <div class="check-view">
+          <div class="check-icon checked" id="viewChk1">
+            <svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 7 5.5 10.5 12 3"/>
+            </svg>
+          </div>
+          <span>Oświadczam, że znam i akceptuję <span class="check-link">Regulamin IQOS</span> i <span class="check-link">Politykę Prywatności</span></span>
+        </div>
+        <div class="check-view">
+          <div class="check-icon checked" id="viewChk2">
+            <svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 7 5.5 10.5 12 3"/>
+            </svg>
+          </div>
+          <div>
+            Wyrażam zgodę na przekazywanie mi przez Philip Morris Polska Distribution Sp. z o.o. z siedzibą w Krakowie (PMPL-D) informacji handlowych, w tym o niepublicznych promocjach i programach konsumenckich, w tym o kodach rabatowych, na mój numer telefonu (w tym sms, mms) oraz adres email.<br><br>
+            <span class="important-title">Ważne!</span><br><br>
+            Bez zaznaczenia tego pola nie będziemy mogli wysyłać do Ciebie kodów rabatowych na wkłady tytoniowe.
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT MODE -->
+      <div class="edit-form" id="editMarketing">
+        <div class="check-row-edit" onclick="toggleEditCheck('editChk1')">
+          <div class="check-box-edit checked" id="editChk1">
+            <svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 7 5.5 10.5 12 3"/>
+            </svg>
+          </div>
+          <span>Oświadczam, że znam i akceptuję <span class="check-link">Regulamin IQOS</span> i <span class="check-link">Politykę Prywatności</span></span>
+        </div>
+        <div class="check-row-edit" onclick="toggleEditCheck('editChk2')">
+          <div class="check-box-edit checked" id="editChk2">
+            <svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 7 5.5 10.5 12 3"/>
+            </svg>
+          </div>
+          <div>
+            Wyrażam zgodę na przekazywanie mi przez Philip Morris Polska Distribution Sp. z o.o. z siedzibą w Krakowie (PMPL-D) informacji handlowych, w tym o niepublicznych promocjach i programach konsumenckich, w tym o kodach rabatowych, na mój numer telefonu (w tym sms, mms) oraz adres email.<br><br>
+            <span class="important-title">Ważne!</span><br><br>
+            Bez zaznaczenia tego pola nie będziemy mogli wysyłać do Ciebie kodów rabatowych na wkłady tytoniowe.
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" onclick="saveMarketing()">Zapisz</button>
+          <button class="btn-cancel" onclick="cancelEditMarketing()">Anuluj</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-konto -->
+
+  <!-- HISTORIA ZAMÓWIEŃ -->
+  <div class="content hidden" id="content-historia">
+    <h2 class="orders-title">Historia zamówień</h2>
+    <div id="ordersList"></div>
+  </div>
+
+</div><!-- /page-layout -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  Ta strona jest dedykowana wyłącznie dla dorosłych palaczy i jest sklepem internetowym rekwizytu tytoniowego podgrzewającego tytuń. Ten produkt nie jest wolny od ryzyka i dostarcza nikotynę, która jest uzależniająca. Wyłącznie do użytku przez dorosłych.
+</footer>
+
+<script>
+/* ── DEFAULT USER DATA ── */
+const DEFAULT_USER = {
+  firstName: 'Jan',
+  lastName: 'Kowalski',
+  birthDate: '01/01/1990',
+  phone: '500000000',
+  title: 'Pan',
+  language: 'Polski',
+  country: 'Polska',
+  loginEmail: 'jan@example.com',
+  email: 'jan@example.com',
+  marketingConsent1: true,
+  marketingConsent2: true
+};
+
+const DEFAULT_ORDERS = [
+  { date: '24/01/2025', value: '19,00 zł', orderId: '11940759', status: 'Anulowane' }
+];
+
+/* ── LOAD DATA ── */
+function getUser() {
+  try {
+    return JSON.parse(localStorage.getItem('iqos_user')) || DEFAULT_USER;
+  } catch(e) { return DEFAULT_USER; }
+}
+function getOrders() {
+  try {
+    return JSON.parse(localStorage.getItem('iqos_orders')) || DEFAULT_ORDERS;
+  } catch(e) { return DEFAULT_ORDERS; }
+}
+
+/* ── RENDER ── */
+function renderProfile() {
+  const u = getUser();
+  document.getElementById('heroName').textContent = (u.firstName + ' ' + u.lastName).trim();
+  document.getElementById('viewFullName').textContent = (u.firstName + ' ' + u.lastName).trim() || '—';
+  document.getElementById('viewBirthDate').textContent = u.birthDate || '—';
+  document.getElementById('viewPhone').textContent = u.phone || '—';
+  document.getElementById('viewTitle').textContent = u.title || '—';
+  document.getElementById('viewLanguage').textContent = u.language || '—';
+  document.getElementById('viewCountry').textContent = u.country || '—';
+  document.getElementById('viewLoginEmail').textContent = u.loginEmail || '—';
+  document.getElementById('viewEmail').textContent = u.email || '—';
+
+  setCheckView('viewChk1', u.marketingConsent1);
+  setCheckView('viewChk2', u.marketingConsent2);
+  setCheckEdit('editChk1', u.marketingConsent1);
+  setCheckEdit('editChk2', u.marketingConsent2);
+}
+
+function setCheckView(id, checked) {
+  const el = document.getElementById(id);
+  if (checked) el.classList.add('checked'); else el.classList.remove('checked');
+}
+function setCheckEdit(id, checked) {
+  const el = document.getElementById(id);
+  if (checked) el.classList.add('checked'); else el.classList.remove('checked');
+}
+
+function renderOrders() {
+  const orders = getOrders();
+  const container = document.getElementById('ordersList');
+  if (!orders.length) {
+    container.innerHTML = '<p style="color:#888;font-size:15px;">Brak zamówień.</p>';
+    return;
+  }
+  container.innerHTML = orders.map((o, i) => `
+    <div class="order-card">
+      <div class="order-grid">
+        <span class="info-label">Data zamówienia:</span>
+        <span class="info-value">${o.date}</span>
+        <span class="info-label">Wartość zamówienia</span>
+        <span class="info-value">${o.value}</span>
+        <span class="info-label">Zamówienie:</span>
+        <span class="info-value">${o.orderId}</span>
+        <span class="info-label">Status zamówienia:</span>
+        <span class="info-value">${o.status}</span>
+      </div>
+      <div class="order-expand">
+        <button class="expand-btn" onclick="this.textContent = this.textContent === '+' ? '−' : '+'" title="Szczegóły">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── NAV ── */
+function showSection(which) {
+  ['konto', 'historia'].forEach(s => {
+    document.getElementById('content-' + s).classList.toggle('hidden', s !== which);
+    document.getElementById('nav-' + s).classList.toggle('active', s === which);
+  });
+}
+
+/* ── EDIT CONTACT ── */
+function toggleEditContact() {
+  const u = getUser();
+  document.getElementById('editFirstName').value = u.firstName || '';
+  document.getElementById('editLastName').value = u.lastName || '';
+  document.getElementById('editBirthDate').value = u.birthDate || '';
+  document.getElementById('editPhone').value = u.phone || '';
+  document.getElementById('editTitle').value = u.title || '';
+  document.getElementById('editLanguage').value = u.language || '';
+
+  document.getElementById('viewContact').classList.add('hidden');
+  document.getElementById('editContact').classList.add('active');
+  document.getElementById('editContactBtn').style.display = 'none';
+}
+function saveContact() {
+  const u = getUser();
+  u.firstName = document.getElementById('editFirstName').value.trim();
+  u.lastName = document.getElementById('editLastName').value.trim();
+  u.birthDate = document.getElementById('editBirthDate').value.trim();
+  u.phone = document.getElementById('editPhone').value.trim();
+  u.title = document.getElementById('editTitle').value.trim();
+  u.language = document.getElementById('editLanguage').value.trim();
+  localStorage.setItem('iqos_user', JSON.stringify(u));
+  cancelEditContact();
+  renderProfile();
+}
+function cancelEditContact() {
+  document.getElementById('viewContact').classList.remove('hidden');
+  document.getElementById('editContact').classList.remove('active');
+  document.getElementById('editContactBtn').style.display = '';
+}
+
+/* ── EDIT MARKETING ── */
+function toggleEditMarketing() {
+  document.getElementById('viewMarketing').classList.add('hidden');
+  document.getElementById('editMarketing').classList.add('active');
+  document.getElementById('editMarketingBtn').style.display = 'none';
+}
+function toggleEditCheck(id) {
+  document.getElementById(id).classList.toggle('checked');
+}
+function saveMarketing() {
+  const u = getUser();
+  u.marketingConsent1 = document.getElementById('editChk1').classList.contains('checked');
+  u.marketingConsent2 = document.getElementById('editChk2').classList.contains('checked');
+  localStorage.setItem('iqos_user', JSON.stringify(u));
+  cancelEditMarketing();
+  renderProfile();
+}
+function cancelEditMarketing() {
+  document.getElementById('viewMarketing').classList.remove('hidden');
+  document.getElementById('editMarketing').classList.remove('active');
+  document.getElementById('editMarketingBtn').style.display = '';
+}
+
+/* ── LOGOUT ── */
+function logout() {
+  localStorage.removeItem('iqos_user');
+  localStorage.removeItem('iqos_orders');
+  window.location.href = 'konto.html';
+}
+
+/* ── MENU ── */
+function openMenu() {
+  document.getElementById('menuDrawer').classList.add('open');
+  document.getElementById('menuOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMenu() {
+  document.getElementById('menuDrawer').classList.remove('open');
+  document.getElementById('menuOverlay').classList.remove('open');
+  closeSubmenu();
+  document.body.style.overflow = '';
+}
+function openSubmenu()  { document.getElementById('submenuPanel').classList.add('open'); }
+function closeSubmenu() { document.getElementById('submenuPanel').classList.remove('open'); }
+function closeAll()     { closeMenu(); }
+
+/* ── INIT ── */
+renderProfile();
+renderOrders();
+</script>
+
+<!-- MENU OVERLAY -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+
+<!-- MENU DRAWER -->
+<div class="menu-drawer" id="menuDrawer">
+  <div class="menu-close-row">
+    <button class="menu-close-btn" onclick="closeMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="menu-items">
+    <div class="menu-item" onclick="openSubmenu()">
+      <div class="menu-item-left"><span class="menu-item-title">Produkty</span></div>
+      <span class="menu-item-arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left"><span class="menu-item-title">Czym jest IQOS?</span></div>
+      <span class="menu-item-arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <span class="menu-item-title">Oferty specjalne</span>
+        <span class="menu-item-sub">Zaloguj się i sprawdź</span>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left"><span class="menu-item-title">Programy i usługi</span></div>
+      <span class="menu-item-arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left"><span class="menu-item-title small">Pomoc</span></div>
+      <span class="menu-item-arrow" style="font-size:18px;">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left"><span class="menu-item-title small">Znajdź sklep</span></div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left"><span class="menu-item-title small">Ważne informacje</span></div>
+    </div>
+  </div>
+  <div class="menu-bottom">
+    <div class="menu-bottom-link" onclick="closeAll(); window.location.href='profil.html'">Moje konto</div>
+  </div>
+</div>
+
+<!-- SUBMENU: PRODUKTY -->
+<div class="submenu-panel" id="submenuPanel">
+  <div class="submenu-header">
+    <button class="submenu-back" onclick="closeSubmenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <span class="submenu-title">Produkty</span>
+    <button class="submenu-close" onclick="closeAll()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="submenu-items">
+    <div class="submenu-item" onclick="closeAll(); window.location.href='index.html'">
+      <div class="submenu-item-name">Seria IQOS ILUMA</div>
+      <div class="submenu-item-price">od 49 zł</div>
+    </div>
+    <div class="submenu-item" onclick="closeAll()">
+      <div class="submenu-item-name">lil SOLID EZ</div>
+      <div class="submenu-item-price">za 49,99 zł</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

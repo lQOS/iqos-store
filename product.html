@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQOS - Produkt</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #efedea;
+      color: #1a1a1a;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; background: #fff;
+      border-bottom: 1px solid #eee;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-icon { cursor: pointer; display: flex; align-items: center; }
+    .nav-icon svg { width: 24px; height: 24px; }
+    .navbar-logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+    .nav-right { display: flex; gap: 16px; align-items: center; }
+    .cart-badge-wrap { position: relative; }
+    .cart-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: #3dbab8; color: #fff;
+      width: 18px; height: 18px; border-radius: 50%;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── BACK LINK ── */
+    .back-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 16px; font-size: 14px; color: #1a1a1a;
+      cursor: pointer; background: #efedea;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .back-link svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ── GALLERY ── */
+    .gallery { background: #efedea; padding: 0 16px 16px; }
+    .gallery-main-wrap {
+      position: relative; border-radius: 12px; overflow: hidden;
+      aspect-ratio: 1/1; background: #e8e6e2;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px;
+    }
+    .gallery-main {
+      width: 100%; height: 100%; object-fit: contain;
+      padding: 24px; transition: opacity .2s;
+    }
+    .img-placeholder-main {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px; color: #bbb; font-size: 13px;
+    }
+    .gallery-thumbs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .gallery-thumbs::-webkit-scrollbar { display: none; }
+    .thumb-wrap {
+      flex-shrink: 0; width: 66px; height: 66px;
+      border: 2px solid transparent; border-radius: 8px;
+      overflow: hidden; background: #e0deda; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .15s;
+    }
+    .thumb-wrap.selected { border-color: #1a1a1a; }
+    .thumb-img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+    .thumb-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      color: #ccc; font-size: 10px; text-align: center; padding: 4px;
+    }
+
+    /* ── PRODUCT DETAIL CARD ── */
+    .pd-card {
+      background: #fff; border-radius: 16px 16px 0 0;
+      padding: 20px 16px 32px; margin: 0;
+    }
+
+    .pd-name { font-size: 26px; font-weight: 800; margin-bottom: 8px; line-height: 1.15; }
+    .pd-color-label { font-size: 14px; color: #555; margin-bottom: 10px; }
+
+    .pd-swatches { display: flex; gap: 10px; margin-bottom: 18px; }
+    .pd-swatch {
+      width: 28px; height: 28px; border-radius: 50%;
+      cursor: pointer; flex-shrink: 0; transition: opacity .15s;
+    }
+    .pd-swatch:hover { opacity: .8; }
+
+    .pd-price { font-size: 26px; font-weight: 800; margin-bottom: 16px; }
+
+    .pd-btn-add {
+      padding: 15px 32px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 50px; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: opacity .2s;
+      margin-bottom: 28px; display: inline-block;
+    }
+    .pd-btn-add:hover { opacity: .85; }
+
+    /* ── DESCRIPTION ── */
+    .pd-section { margin-bottom: 28px; }
+    .pd-section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .pd-desc-heading { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .pd-desc-text { font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 10px; }
+
+    /* ── BENEFITS ── */
+    .benefits-list { border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; }
+    .benefit-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px; border-bottom: 1px solid #e8e8e8;
+      background: #fff;
+    }
+    .benefit-row:last-child { border-bottom: none; }
+    .benefit-icon { flex-shrink: 0; }
+    .benefit-icon svg { width: 24px; height: 24px; }
+    .benefit-text { flex: 1; font-size: 14px; font-weight: 500; }
+    .benefit-info {
+      width: 22px; height: 22px; border: 1.5px solid #ccc; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #999; flex-shrink: 0; cursor: pointer;
+    }
+
+    /* ── FACTS ── */
+    .fact-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .fact-check {
+      width: 26px; height: 26px; border-radius: 50%; background: #3dbab8;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: bold; flex-shrink: 0; margin-top: 1px;
+    }
+    .fact-text { font-size: 14px; color: #1a1a1a; line-height: 1.6; }
+    .pd-footnote { font-size: 12px; color: #777; margin-top: 8px; line-height: 1.5; }
+
+    /* ── FEATURES ── */
+    .features-grid { display: flex; flex-direction: column; gap: 28px; margin-top: 8px; }
+    .feature-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .feature-icon { margin-bottom: 10px; }
+    .feature-icon svg { width: 56px; height: 56px; }
+    .feature-name { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .feature-desc { font-size: 13px; color: #555; line-height: 1.6; max-width: 260px; }
+
+    /* ── STICKY BAR ── */
+    .sticky-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      max-width: 480px; margin: 0 auto;
+      background: #fff; border-top: 1px solid #eee;
+      padding: 12px 16px; display: flex;
+      align-items: center; gap: 12px; z-index: 150;
+    }
+    .sticky-bar-info { flex: 1; min-width: 0; }
+    .sticky-bar-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-bar-sub { font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-btn {
+      flex-shrink: 0; padding: 12px 20px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 50px; font-size: 14px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .sticky-btn:hover { opacity: .87; }
+
+    /* ── CHAT BTN ── */
+    .chat-btn {
+      position: fixed; right: -38px; top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      background: #1a1a1a; color: #fff; padding: 12px 20px;
+      border-radius: 999px 999px 0 0; font-size: 13px; font-weight: 600;
+      cursor: pointer; z-index: 200; user-select: none;
+      transition: right .2s; white-space: nowrap;
+    }
+    .chat-btn:hover { right: -34px; }
+
+    /* ── LEGAL ── */
+    .legal-box {
+      margin: 16px; padding: 18px;
+      border: 1px solid #ccc; border-radius: 8px;
+      font-size: 12px; color: #555; text-align: center; line-height: 1.65;
+    }
+
+    /* ── DARK FOOTER ── */
+    .footer-dark { background: #2d2c38; padding: 32px 16px 28px; }
+    .footer-benefits {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px; text-align: center; margin-bottom: 28px;
+    }
+    .footer-benefit-icon { margin-bottom: 10px; }
+    .footer-benefit-icon svg { width: 52px; height: 52px; }
+    .footer-benefit-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 4px; }
+    .footer-benefit-desc { font-size: 11px; color: #aaa; line-height: 1.4; }
+    .footer-logos-wrap { border-top: 1px solid #3d3c48; padding-top: 24px; text-align: center; }
+    .footer-logos-label { font-size: 12px; color: #aaa; margin-bottom: 12px; }
+    .footer-logos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .footer-pay-logo {
+      height: 28px; padding: 0 8px;
+      border: 1px solid #555; border-radius: 4px;
+      display: flex; align-items: center;
+      font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap;
+    }
+    .footer-pay-visa { background: #1a1f71; font-style: italic; }
+    .footer-pay-klarna { background: #ffb3c7; color: #000; }
+    .footer-partner { margin-top: 20px; }
+    .footer-partner-label { font-size: 12px; color: #aaa; margin-bottom: 8px; }
+    .dhl-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #fc0; padding: 6px 20px; border-radius: 4px;
+      font-size: 16px; font-weight: 900; color: #d0021b; letter-spacing: 1px;
+    }
+    .footer-bottom {
+      border-top: 1px solid #3d3c48; margin-top: 20px; padding-top: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .footer-copy { font-size: 11px; color: #aaa; }
+    .footer-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .footer-link { font-size: 11px; color: #aaa; cursor: pointer; }
+
+    /* ── CART MODAL ── */
+    .cart-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.4);
+      z-index: 600; opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .cart-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-modal {
+      position: fixed; bottom: -100%; left: 0; right: 0;
+      max-width: 480px; margin: 0 auto;
+      background: #fff; z-index: 700;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 20px 32px;
+      transition: bottom .32s cubic-bezier(.4,0,.2,1);
+      box-shadow: 0 -6px 30px rgba(0,0,0,.12);
+    }
+    .cart-modal.open { bottom: 0; }
+    .cart-modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 16px; border-bottom: 1px solid #eee; margin-bottom: 16px;
+    }
+    .cart-success-row { display: flex; align-items: center; gap: 10px; }
+    .cart-check-icon {
+      width: 28px; height: 28px; border-radius: 50%; background: #22a870;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: bold; flex-shrink: 0;
+    }
+    .cart-modal-title { font-size: 15px; font-weight: 700; }
+    .cart-modal-close {
+      background: none; border: none; cursor: pointer; display: flex; align-items: center;
+    }
+    .cart-modal-close svg { width: 20px; height: 20px; }
+    .cart-product-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .cart-product-img {
+      width: 56px; height: 72px; object-fit: contain;
+      background: #f5f5f5; border-radius: 8px; flex-shrink: 0;
+    }
+    .cart-product-info { flex: 1; }
+    .cart-product-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .cart-product-qty { font-size: 13px; color: #777; }
+    .cart-product-price { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .cart-btn-koszyk {
+      width: 100%; padding: 15px; background: #1a1a1a; color: #fff;
+      border: none; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-icon" onclick="window.location.href='index.html'">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round">
+      <line x1="3" y1="6"  x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </div>
+  <div class="navbar-logo">IQOS</div>
+  <div class="nav-right">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="nav-icon cart-badge-wrap" onclick="window.location.href='koszyk.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      <div class="cart-badge" id="cartBadge" style="display:none">0</div>
+    </div>
+  </div>
+</nav>
+
+<!-- BACK LINK -->
+<div class="back-link" onclick="window.location.href='index.html'">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12"/>
+    <polyline points="12 19 5 12 12 5"/>
+  </svg>
+  Wróć do listy produktów
+</div>
+
+<!-- GALLERY -->
+<!-- OBRAZY GŁÓWNE: images/{id}-{colorKey}.jpg -->
+<!-- MINIATURY: images/{id}-{colorKey}-2.jpg ... images/{id}-{colorKey}-5.jpg -->
+<div class="gallery">
+  <div class="gallery-main-wrap">
+    <div class="img-placeholder-main" id="mainPlaceholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" stroke-linecap="round">
+        <rect x="3" y="6" width="18" height="15" rx="2"/>
+        <circle cx="12" cy="13.5" r="3.5"/>
+        <path d="M8.5 6 L9.5 4 h5 l1 2"/>
+      </svg>
+    </div>
+    <img id="galleryMain" src="" alt="" class="gallery-main" onerror="this.style.opacity='0'; document.getElementById('mainPlaceholder').style.display='flex'">
+  </div>
+  <div class="gallery-thumbs" id="galleryThumbs"></div>
+</div>
+
+<!-- PRODUCT DETAIL CARD -->
+<div class="pd-card">
+  <h1 class="pd-name" id="pdName"></h1>
+  <div class="pd-color-label" id="pdColorLabel"></div>
+  <div class="pd-swatches" id="pdSwatches"></div>
+  <div class="pd-price" id="pdPrice"></div>
+  <button class="pd-btn-add" onclick="addToCartAction()">Dodaj do koszyka</button>
+
+  <!-- DESCRIPTION -->
+  <div class="pd-section" id="pdDescSection"></div>
+
+  <!-- BENEFITS -->
+  <div class="pd-section">
+    <div class="pd-section-title">Korzyści z zakupów</div>
+    <div class="benefits-list">
+      <div class="benefit-row">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3dbab8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <span class="benefit-text">Darmowa dostawa</span>
+        <div class="benefit-info">i</div>
+      </div>
+      <div class="benefit-row">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3dbab8" stroke-width="1.5" stroke-linecap="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+          </svg>
+        </div>
+        <span class="benefit-text">60 dni na bezpłatny zwrot</span>
+        <div class="benefit-info">i</div>
+      </div>
+      <div class="benefit-row">
+        <div class="benefit-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3dbab8" stroke-width="1.5" stroke-linecap="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+            <line x1="6" y1="15" x2="10" y2="15"/>
+          </svg>
+        </div>
+        <span class="benefit-text">Kup teraz, zapłać za 30 dni</span>
+        <div class="benefit-info">i</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACTS -->
+  <div class="pd-section" id="pdFactsSection"></div>
+
+  <!-- FEATURES -->
+  <div class="pd-section" id="pdFeaturesSection"></div>
+</div>
+
+<!-- STICKY BOTTOM BAR -->
+<div class="sticky-bar">
+  <div class="sticky-bar-info">
+    <div class="sticky-bar-name" id="stickyName"></div>
+    <div class="sticky-bar-sub" id="stickySub"></div>
+  </div>
+  <button class="sticky-btn" onclick="addToCartAction()">Dodaj do koszyka</button>
+</div>
+
+<!-- LEGAL -->
+<div class="legal-box">
+  <strong>Ta strona jest dedykowana wyłącznie dla dorosłych palaczy i jest sklepem internetowym rekwizytu tytoniowego podgrzewającego tytoń. Ten produkt nie jest wolny od ryzyka i dostarcza nikotynę, która jest uzależniająca. Wyłącznie do użytku przez dorosłych.</strong>
+</div>
+
+<!-- DARK FOOTER -->
+<div class="footer-dark">
+  <div class="footer-benefits">
+    <div>
+      <div class="footer-benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="18" width="32" height="22" rx="2"/>
+          <path d="M36 28h8l6 8v6h-6"/>
+          <circle cx="12" cy="42" r="4"/>
+          <circle cx="42" cy="42" r="4"/>
+          <text x="10" y="14" font-size="7" fill="#fff" stroke="none" font-family="sans-serif" font-weight="700">DARMOWA</text>
+        </svg>
+      </div>
+      <div class="footer-benefit-name">Darmowa dostawa</div>
+      <div class="footer-benefit-desc">We współpracy z DHL</div>
+    </div>
+    <div>
+      <div class="footer-benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+          <rect x="6" y="12" width="44" height="36" rx="4"/>
+          <line x1="6" y1="22" x2="50" y2="22"/>
+          <line x1="18" y1="6" x2="18" y2="18"/>
+          <line x1="38" y1="6" x2="38" y2="18"/>
+          <text x="17" y="42" font-size="16" fill="#fff" stroke="none" font-family="sans-serif" font-weight="700">30</text>
+        </svg>
+      </div>
+      <div class="footer-benefit-name">Kup teraz. Zapłać za 30 dni z Klarną.</div>
+      <div class="footer-benefit-desc">Skorzystaj z płatności odroczonych.</div>
+    </div>
+    <div>
+      <div class="footer-benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="28" cy="30" r="20"/>
+          <path d="M28 10 A20 20 0 0 1 48 30" stroke-dasharray="4 2"/>
+          <path d="M44 14 l4 4 -4 4" stroke-width="1.5"/>
+          <text x="14" y="35" font-size="16" fill="#fff" stroke="none" font-family="sans-serif" font-weight="700">60</text>
+        </svg>
+      </div>
+      <div class="footer-benefit-name">Kup i używaj przez 60 dni</div>
+      <div class="footer-benefit-desc">Zostawiasz czy zwracasz? Decyzja jest Twoja. Szczegóły w regulaminie.</div>
+    </div>
+  </div>
+  <div class="footer-logos-wrap">
+    <div class="footer-logos-label">Akceptujemy płatność:</div>
+    <div class="footer-logos">
+      <div class="footer-pay-logo footer-pay-visa">VISA</div>
+      <div class="footer-pay-logo" style="background:#fff; color:#000;">
+        <svg width="36" height="20" viewBox="0 0 36 20">
+          <circle cx="12" cy="10" r="9" fill="#EB001B"/>
+          <circle cx="24" cy="10" r="9" fill="#F79E1B"/>
+          <path d="M18 3a9 9 0 0 1 0 14A9 9 0 0 1 18 3z" fill="#FF5F00"/>
+        </svg>
+      </div>
+      <div class="footer-pay-logo" style="border-color:#888; color:#e0e0e0; font-size:10px;">Przelewy24</div>
+      <div class="footer-pay-logo footer-pay-klarna">klarna</div>
+    </div>
+    <div class="footer-partner">
+      <div class="footer-partner-label">Partner logistyczny</div>
+      <div class="dhl-logo">DHL</div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Philip Morris Polska. Wszystkie prawa zastrzeżone.</div>
+      <div class="footer-links">
+        <span class="footer-link">Ochrona prywatności</span>
+        <span class="footer-link">Informacje o firmie</span>
+        <span class="footer-link">Ustawienia cookies</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- CART MODAL -->
+<div class="cart-modal-overlay" id="cartModalOverlay" onclick="closeCartModal()"></div>
+<div class="cart-modal" id="cartModal">
+  <div class="cart-modal-header">
+    <div class="cart-success-row">
+      <div class="cart-check-icon">✓</div>
+      <span class="cart-modal-title">Produkt dodany do koszyka</span>
+    </div>
+    <button class="cart-modal-close" onclick="closeCartModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="cart-product-row">
+    <img id="cartModalImg" src="" alt="" class="cart-product-img">
+    <div class="cart-product-info">
+      <div id="cartModalName" class="cart-product-name"></div>
+      <div class="cart-product-qty">szt.: 1</div>
+    </div>
+    <div id="cartModalPrice" class="cart-product-price"></div>
+  </div>
+  <button class="cart-btn-koszyk" onclick="window.location.href='koszyk.html'">Koszyk</button>
+</div>
+
+<script>
+/* ── PRODUCT DATA ── */
+const PRODUCTS = {
+  'iluma-i-one': {
+    name: 'IQOS ILUMA i ONE',
+    price: '49,00 zł',
+    colors: [
+      { key: 'mint',   name: 'Jade Green',     hex: '#a8d8d0' },
+      { key: 'black',  name: 'Onyx Black',     hex: '#222233' },
+      { key: 'violet', name: 'Digital Violet', hex: '#9b9bc8' },
+      { key: 'red',    name: 'Autumn Red',     hex: '#b84a3a' }
+    ],
+    thumbCount: 5,
+    description: {
+      heading: 'Kompaktowy i wygodny',
+      paragraphs: [
+        'IQOS ILUMA i ONE to jednoczęściowy podgrzewacz tytoniu — kompaktowy, lekki i zawsze gotowy do użycia.',
+        'Dzięki technologii Smartcore Induction System podgrzewa tytoń od środka, <b>bez spalania, bez popiołu i bez zapachu dymu papierosowego.</b>',
+        'Zaprojektowany do użytku z wkładami tytoniowymi TEREA i DELIA oraz wkładami nikotynowymi bez tytoniu LEVIA.'
+      ]
+    },
+    facts: [
+      'Podgrzewa <b>1 wkład tytoniowy</b> podczas jednego naładowania',
+      'Zaprojektowany do użytku z wkładami tytoniowymi TEREA i DELIA oraz wkładami nikotynowymi bez tytoniu LEVIA'
+    ],
+    footnote: null,
+    features: [
+      { icon: 'touch', name: 'Ekran dotykowy', desc: 'Sprawdź status podgrzewacza i zmieniaj ustawienia za pomocą ekranu dotykowego' },
+      { icon: 'pause', name: 'Tryb pauzy', desc: 'Wstrzymaj podgrzewanie wkładu do 8 minut, włącz ponownie bez marnowania Twojego wkładu*' }
+    ]
+  },
+  'iluma-i': {
+    name: 'IQOS ILUMA i',
+    price: '69,00 zł',
+    colors: [
+      { key: 'mint',   name: 'Jade Green',     hex: '#a8d8d0' },
+      { key: 'black',  name: 'Onyx Black',     hex: '#222233' },
+      { key: 'red',    name: 'Autumn Red',     hex: '#b84a3a' },
+      { key: 'violet', name: 'Digital Violet', hex: '#9b9bc8' }
+    ],
+    thumbCount: 5,
+    description: {
+      heading: 'Intuicyjny i prosty w obsłudze',
+      paragraphs: [
+        'IQOS ILUMA i to kolejna generacja podgrzewaczy z serii IQOS ILUMA. Doświadczenie podgrzewania tytoniu — <b>bez spalania, bez popiołu i bez zapachu dymu papierosowego.</b>',
+        'Podgrzewacz IQOS ILUMA i jest intuicyjny i prosty w obsłudze. Nowe zaawansowane funkcje, takie jak ekran dotykowy i tryb pauzy, oferują większą elastyczność w korzystaniu z IQOS-a.',
+        'Podobnie jak inne modele z serii IQOS ILUMA, zapewnia <b>podgrzewanie bez ostrza, bez pozostałości tytoniu i bez czyszczenia z resztek tytoniu.</b>'
+      ]
+    },
+    facts: [
+      'Podgrzewa <b>3 wkłady tytoniowe jeden po drugim</b> podczas jednego naładowania*',
+      'Zaprojektowany do użytku z wkładami tytoniowymi TEREA i DELIA oraz wkładami nikotynowymi bez tytoniu LEVIA'
+    ],
+    footnote: '*Dostępne wyłącznie w trybie wydajności, bez użycia trybu pauzy',
+    features: [
+      { icon: 'touch', name: 'Ekran dotykowy', desc: 'Sprawdź status podgrzewacza i zmieniaj ustawienia za pomocą ekranu dotykowego' },
+      { icon: 'pause', name: 'Tryb pauzy', desc: 'Wstrzymaj podgrzewanie wkładu do 8 minut, włącz ponownie bez marnowania Twojego wkładu*' },
+      { icon: 'timer', name: 'FlexPuff', desc: 'Dopasuj IQOS-a ILUMA i do Twojego rytmu i uzyskaj do 4 dodatkowych zaciągnięć**' }
+    ]
+  },
+  'iluma-i-prime-seletti': {
+    name: 'IQOS ILUMA i PRIME Seletti Edition',
+    price: '99,00 zł',
+    colors: [
+      { key: 'seletti', name: 'Seletti Edition', hex: '#c8a87a' }
+    ],
+    thumbCount: 3,
+    description: {
+      heading: 'Nowe funkcje i współczesny design',
+      paragraphs: [
+        'IQOS ILUMA i PRIME Seletti Edition to limitowana edycja flagowego podgrzewacza z serii IQOS ILUMA i we współpracy z włoską marką Seletti.',
+        'Wyposażony w ekran dotykowy, tryb pauzy i FlexPuff, zapewnia wyjątkowe doświadczenie <b>bez spalania, bez popiołu i bez zapachu dymu papierosowego.</b>',
+        'Zaprojektowany do użytku z wkładami tytoniowymi <b>TEREA i DELIA</b> oraz wkładami nikotynowymi bez tytoniu <b>LEVIA</b>.'
+      ]
+    },
+    facts: [
+      'Podgrzewa <b>3 wkłady tytoniowe jeden po drugim</b> podczas jednego naładowania*',
+      'Zaprojektowany do użytku z wkładami tytoniowymi TEREA i DELIA oraz wkładami nikotynowymi bez tytoniu LEVIA'
+    ],
+    footnote: '*Dostępne wyłącznie w trybie wydajności, bez użycia trybu pauzy',
+    features: [
+      { icon: 'touch', name: 'Ekran dotykowy', desc: 'Sprawdź status podgrzewacza i zmieniaj ustawienia za pomocą ekranu dotykowego' },
+      { icon: 'pause', name: 'Tryb pauzy', desc: 'Wstrzymaj podgrzewanie wkładu do 8 minut, włącz ponownie bez marnowania Twojego wkładu*' },
+      { icon: 'timer', name: 'FlexPuff', desc: 'Dopasuj IQOS-a ILUMA i PRIME do Twojego rytmu i uzyskaj do 4 dodatkowych zaciągnięć**' }
+    ]
+  },
+  'iluma-i-prime': {
+    name: 'IQOS ILUMA i PRIME',
+    price: '99,00 zł',
+    colors: [
+      { key: 'maroon', name: 'Maroon',        hex: '#7a4a6e' },
+      { key: 'mint',   name: 'Jade Green',    hex: '#a8d8d0' },
+      { key: 'black',  name: 'Onyx Black',    hex: '#222233' }
+    ],
+    thumbCount: 5,
+    description: {
+      heading: 'Nowe funkcje i współczesny design',
+      paragraphs: [
+        'IQOS ILUMA i PRIME to flagowy podgrzewacz z serii IQOS ILUMA i. Łączy zaawansowane funkcje z eleganckim designem i technologią Smartcore Induction System.',
+        'Wyposażony w ekran dotykowy, tryb pauzy i FlexPuff, zapewnia wyjątkowe doświadczenie <b>bez spalania, bez popiołu i bez zapachu dymu papierosowego.</b>',
+        'Zaprojektowany do użytku z wkładami tytoniowymi <b>TEREA i DELIA</b> oraz wkładami nikotynowymi bez tytoniu <b>LEVIA</b>.'
+      ]
+    },
+    facts: [
+      'Podgrzewa <b>3 wkłady tytoniowe jeden po drugim</b> podczas jednego naładowania*',
+      'Zaprojektowany do użytku z wkładami tytoniowymi TEREA i DELIA oraz wkładami nikotynowymi bez tytoniu LEVIA'
+    ],
+    footnote: '*Dostępne wyłącznie w trybie wydajności, bez użycia trybu pauzy',
+    features: [
+      { icon: 'touch', name: 'Ekran dotykowy', desc: 'Sprawdź status podgrzewacza i zmieniaj ustawienia za pomocą ekranu dotykowego' },
+      { icon: 'pause', name: 'Tryb pauzy', desc: 'Wstrzymaj podgrzewanie wkładu do 8 minut, włącz ponownie bez marnowania Twojego wkładu*' },
+      { icon: 'timer', name: 'FlexPuff', desc: 'Dopasuj IQOS-a ILUMA i PRIME do Twojego rytmu i uzyskaj do 4 dodatkowych zaciągnięć**' }
+    ]
+  }
+};
+
+/* ── FEATURE ICONS SVG ── */
+const FEATURE_ICONS = {
+  touch: `<svg viewBox="0 0 60 60" fill="none" stroke="#3dbab8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="4" width="22" height="36" rx="8"/>
+    <path d="M36 22 C44 22 48 27 48 34 C48 40 44 44 38 46"/>
+    <circle cx="25" cy="22" r="2" fill="#3dbab8" stroke="none"/>
+  </svg>`,
+  pause: `<svg viewBox="0 0 60 60" fill="none" stroke="#3dbab8" stroke-width="2" stroke-linecap="round">
+    <rect x="10" y="6" width="40" height="48" rx="20"/>
+    <line x1="24" y1="22" x2="24" y2="38"/>
+    <line x1="36" y1="22" x2="36" y2="38"/>
+  </svg>`,
+  timer: `<svg viewBox="0 0 60 60" fill="none" stroke="#3dbab8" stroke-width="2" stroke-linecap="round">
+    <circle cx="30" cy="36" r="18"/>
+    <line x1="30" y1="18" x2="30" y2="12"/>
+    <line x1="38" y1="10" x2="22" y2="10"/>
+    <line x1="30" y1="36" x2="30" y2="26"/>
+    <line x1="30" y1="36" x2="38" y2="32"/>
+  </svg>`
+};
+
+/* ── STATE ── */
+let currentProduct = null;
+let currentColorIdx = 0;
+let cartCount = 0;
+
+/* ── INIT ── */
+function init() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id') || 'iluma-i';
+  currentProduct = PRODUCTS[id];
+  if (!currentProduct) { window.location.href = 'index.html'; return; }
+  renderProduct();
+}
+
+/* Map of product+color combos that use .png instead of .jpg */
+const IMG_EXT = {
+  'iluma-i-one-mint': 'png', 'iluma-i-one-black': 'png', 'iluma-i-one-violet': 'png', 'iluma-i-one-red': 'png',
+  'iluma-i-mint': 'png', 'iluma-i-black': 'png', 'iluma-i-red': 'png', 'iluma-i-violet': 'png',
+  'iluma-i-prime-maroon': 'png', 'iluma-i-prime-mint': 'png', 'iluma-i-prime-black': 'png',
+  'iluma-i-prime-seletti-seletti': 'png',
+};
+function getExt(pid, colorKey) {
+  return IMG_EXT[`${pid}-${colorKey}`] || 'jpg';
+}
+function imgPath(pid, colorKey, n) {
+  const ext = getExt(pid, colorKey);
+  if (n === 1) return `images/${pid}-${colorKey}.${ext}`;
+  return `images/${pid}-${colorKey}-${n}.${ext}`;
+}
+
+function renderProduct() {
+  const p = currentProduct;
+  const params = new URLSearchParams(window.location.search);
+  const pid = params.get('id') || 'iluma-i';
+  const color = p.colors[currentColorIdx];
+
+  document.title = `IQOS - ${p.name}`;
+
+  /* name + price */
+  document.getElementById('pdName').textContent = p.name;
+  document.getElementById('pdPrice').textContent = p.price;
+  document.getElementById('pdColorLabel').textContent = color.name;
+
+  /* sticky bar */
+  document.getElementById('stickyName').textContent = p.name;
+  document.getElementById('stickySub').textContent = `${color.name} | ${p.price}`;
+
+  /* main gallery image */
+  setMainImage(imgPath(pid, color.key, 1));
+
+  /* thumbnails */
+  const thumbsEl = document.getElementById('galleryThumbs');
+  thumbsEl.innerHTML = '';
+  for (let n = 1; n <= p.thumbCount; n++) {
+    const src = imgPath(pid, color.key, n);
+    const wrap = document.createElement('div');
+    wrap.className = 'thumb-wrap' + (n === 1 ? ' selected' : '');
+    wrap.onclick = () => { selectThumb(wrap, src); };
+
+    const img = document.createElement('img');
+    img.className = 'thumb-img';
+    img.src = src;
+    img.alt = '';
+    img.onerror = () => {
+      img.style.display = 'none';
+      const ph = document.createElement('div');
+      ph.className = 'thumb-placeholder';
+      ph.textContent = `${n}`;
+      wrap.appendChild(ph);
+    };
+
+    wrap.appendChild(img);
+    thumbsEl.appendChild(wrap);
+  }
+
+  /* swatches */
+  const swatchesEl = document.getElementById('pdSwatches');
+  swatchesEl.innerHTML = '';
+  p.colors.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'pd-swatch';
+    div.style.background = c.hex;
+    if (i === currentColorIdx) {
+      div.style.outline = '2px solid #1a1a1a';
+      div.style.outlineOffset = '2px';
+    }
+    div.onclick = () => { currentColorIdx = i; renderProduct(); };
+    swatchesEl.appendChild(div);
+  });
+
+  /* description */
+  const descEl = document.getElementById('pdDescSection');
+  let descHtml = `<div class="pd-desc-heading">${p.description.heading}</div>`;
+  p.description.paragraphs.forEach(txt => {
+    descHtml += `<p class="pd-desc-text">${txt}</p>`;
+  });
+  descEl.innerHTML = descHtml;
+
+  /* facts */
+  const factsEl = document.getElementById('pdFactsSection');
+  let factsHtml = `<div class="pd-section-title">Co jeszcze warto wiedzieć?</div>`;
+  p.facts.forEach(f => {
+    factsHtml += `<div class="fact-row">
+      <div class="fact-check">✓</div>
+      <div class="fact-text">${f}</div>
+    </div>`;
+  });
+  if (p.footnote) factsHtml += `<p class="pd-footnote">${p.footnote}</p>`;
+  factsEl.innerHTML = factsHtml;
+
+  /* features */
+  const featEl = document.getElementById('pdFeaturesSection');
+  let featHtml = `<div class="pd-section-title">Odkryj nowe funkcje</div><div class="features-grid">`;
+  p.features.forEach(f => {
+    featHtml += `<div class="feature-item">
+      <div class="feature-icon">${FEATURE_ICONS[f.icon] || ''}</div>
+      <div class="feature-name">${f.name}</div>
+      <div class="feature-desc">${f.desc}</div>
+    </div>`;
+  });
+  featHtml += `</div>`;
+  featEl.innerHTML = featHtml;
+}
+
+function setMainImage(src) {
+  const img = document.getElementById('galleryMain');
+  const ph  = document.getElementById('mainPlaceholder');
+  img.style.opacity = '1';
+  ph.style.display = 'none';
+  img.src = src;
+  img.onerror = () => {
+    img.style.opacity = '0';
+    ph.style.display = 'flex';
+  };
+}
+
+function selectThumb(wrap, src) {
+  document.querySelectorAll('.thumb-wrap').forEach(w => w.classList.remove('selected'));
+  wrap.classList.add('selected');
+  setMainImage(src);
+}
+
+/* ── CART ── */
+const CART_KEY = 'iqos_cart';
+function getCart() { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); }
+function saveCart(c) { localStorage.setItem(CART_KEY, JSON.stringify(c)); }
+function updateCartBadge() {
+  const total = getCart().reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  if (total > 0) { badge.textContent = total; badge.style.display = 'flex'; }
+  else { badge.style.display = 'none'; }
+}
+
+let cartTimer = null;
+function addToCartAction() {
+  const p = currentProduct;
+  const color = p.colors[currentColorIdx];
+  const params = new URLSearchParams(window.location.search);
+  const pid = params.get('id') || 'iluma-i';
+
+  const imgSrc = imgPath(pid, color.key, 1);
+  document.getElementById('cartModalName').textContent = p.name;
+  document.getElementById('cartModalPrice').textContent = p.price;
+  const cartImg = document.getElementById('cartModalImg');
+  cartImg.src = imgSrc;
+  cartImg.onerror = () => cartImg.style.display = 'none';
+  cartImg.style.display = 'block';
+
+  document.getElementById('cartModal').classList.add('open');
+  document.getElementById('cartModalOverlay').classList.add('open');
+  if (cartTimer) clearTimeout(cartTimer);
+  cartTimer = setTimeout(closeCartModal, 3500);
+
+  // Save to localStorage
+  const priceNum = parseFloat(p.price.replace(',', '.'));
+  const cart = getCart();
+  const existing = cart.find(i => i.id === pid && i.colorKey === color.key);
+  if (existing) { existing.qty++; }
+  else { cart.push({ id: pid, name: p.name, price: priceNum, priceStr: p.price, colorKey: color.key, colorName: color.name, img: imgSrc, qty: 1 }); }
+  saveCart(cart);
+  updateCartBadge();
+}
+function closeCartModal() {
+  document.getElementById('cartModal').classList.remove('open');
+  document.getElementById('cartModalOverlay').classList.remove('open');
+  if (cartTimer) { clearTimeout(cartTimer); cartTimer = null; }
+}
+
+init();
+updateCartBadge();
+</script>
+</body>
+</html>
